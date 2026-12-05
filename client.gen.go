@@ -1350,6 +1350,15 @@ type EnrichedIdentity struct {
 		Token      *string   `json:"token,omitempty"`
 		Via        *[]string `json:"via,omitempty"`
 	} `json:"developer,omitempty"`
+
+	// Exchange Present when the wallet is a known exchange wallet.
+	Exchange *struct {
+		// Image The exchange's logo, when the label names a known exchange. Also used as `avatar` when the wallet has none.
+		Image *string `json:"image,omitempty"`
+
+		// Name The exchange wallet's label, for example `Binance 3`.
+		Name *string `json:"name,omitempty"`
+	} `json:"exchange,omitempty"`
 	Name      *string   `json:"name,omitempty"`
 	Platforms *[]string `json:"platforms,omitempty"`
 	Pool      *struct {
@@ -1494,6 +1503,56 @@ type FirstBuyerResponse struct {
 
 // HolderAccount defines model for HolderAccount.
 type HolderAccount struct {
+	// Age Present when `age` is requested: when the holder received its first incoming transfer (its first funding), and who sent it. The same object as `age` in the Wallet V2 overview. Null when unknown or when the lookup did not finish in time; the holders are still returned.
+	Age *struct {
+		// Funder The wallet that sent the first transfer, with its known labels. Null when unknown or when it is the wallet itself.
+		Funder *struct {
+			// Identity Known labels for the funding wallet. Null when none are known.
+			Identity WalletIdentityV2 `json:"identity"`
+			Wallet   string           `json:"wallet"`
+		} `json:"funder"`
+
+		// Transfer The first incoming transfer. Unknown fields are null.
+		Transfer struct {
+			// Amount Raw amount as an integer string: lamports for SOL, the token's smallest unit for SPL tokens.
+			Amount   *string `json:"amount"`
+			Decimals *int    `json:"decimals"`
+
+			// Direction `in`: into the wallet.
+			Direction *string `json:"direction"`
+
+			// From The sender: their wallet for SOL, their token account for SPL tokens.
+			From *string `json:"from"`
+
+			// FromOwner The wallet that owns the sending account, when known.
+			FromOwner *string `json:"fromOwner"`
+
+			// Mint The token sent. Null for SOL.
+			Mint *string `json:"mint"`
+
+			// Signature Transaction signature of the first transfer.
+			Signature *string `json:"signature"`
+			Slot      *int    `json:"slot"`
+
+			// To The receiving wallet.
+			To *string `json:"to"`
+
+			// ToOwner The wallet that owns the receiving account, when known.
+			ToOwner *string `json:"toOwner"`
+
+			// TransferType `sol` or `spl`.
+			TransferType *string `json:"transferType"`
+
+			// UiAmount `amount` divided by 10^`decimals`.
+			UiAmount *float64 `json:"uiAmount"`
+
+			// UiAmountString Same as `uiAmount`, as an exact string.
+			UiAmountString *string `json:"uiAmountString"`
+		} `json:"transfer"`
+
+		// Unix When the first transfer happened, in Unix seconds.
+		Unix int `json:"unix"`
+	} `json:"age,omitempty"`
 	Amount *float64 `json:"amount,omitempty"`
 
 	// Identity Optional token-context identity enrichment for a holder wallet. Only known fields are returned. Common `type` values include `pool`, `bot`, `kol`, `developer`, and platform tags.
@@ -1525,7 +1584,7 @@ type HoldersChartResponse struct {
 type HoldersResponse struct {
 	Accounts *[]HolderAccount `json:"accounts,omitempty"`
 
-	// Enrich List of enrichment modules applied to this response. Omitted when enrichment is not requested.
+	// Enrich List of enrichment modules applied to this response (`identity`, `walletPnl`, `age`). Omitted when enrichment is not requested.
 	Enrich *[]string `json:"enrich,omitempty"`
 	Total  *int      `json:"total,omitempty"`
 }
@@ -1589,11 +1648,72 @@ type PaginatedHolderAccount struct {
 	// Account Token account address
 	Account string `json:"account"`
 
+	// Age Present when `age` is requested: when the holder received its first incoming transfer (its first funding), and who sent it. The same object as `age` in the Wallet V2 overview. Null when unknown or when the lookup did not finish in time; the holders are still returned.
+	Age *struct {
+		// Funder The wallet that sent the first transfer, with its known labels. Null when unknown or when it is the wallet itself.
+		Funder *struct {
+			// Identity Known labels for the funding wallet. Null when none are known.
+			Identity WalletIdentityV2 `json:"identity"`
+			Wallet   string           `json:"wallet"`
+		} `json:"funder"`
+
+		// Transfer The first incoming transfer. Unknown fields are null.
+		Transfer struct {
+			// Amount Raw amount as an integer string: lamports for SOL, the token's smallest unit for SPL tokens.
+			Amount   *string `json:"amount"`
+			Decimals *int    `json:"decimals"`
+
+			// Direction `in`: into the wallet.
+			Direction *string `json:"direction"`
+
+			// From The sender: their wallet for SOL, their token account for SPL tokens.
+			From *string `json:"from"`
+
+			// FromOwner The wallet that owns the sending account, when known.
+			FromOwner *string `json:"fromOwner"`
+
+			// Mint The token sent. Null for SOL.
+			Mint *string `json:"mint"`
+
+			// Signature Transaction signature of the first transfer.
+			Signature *string `json:"signature"`
+			Slot      *int    `json:"slot"`
+
+			// To The receiving wallet.
+			To *string `json:"to"`
+
+			// ToOwner The wallet that owns the receiving account, when known.
+			ToOwner *string `json:"toOwner"`
+
+			// TransferType `sol` or `spl`.
+			TransferType *string `json:"transferType"`
+
+			// UiAmount `amount` divided by 10^`decimals`.
+			UiAmount *float64 `json:"uiAmount"`
+
+			// UiAmountString Same as `uiAmount`, as an exact string.
+			UiAmountString *string `json:"uiAmountString"`
+		} `json:"transfer"`
+
+		// Unix When the first transfer happened, in Unix seconds.
+		Unix int `json:"unix"`
+	} `json:"age,omitempty"`
+
 	// Amount Token amount held
 	Amount float64 `json:"amount"`
 
+	// Identity Optional token-context identity enrichment for a holder wallet. Only known fields are returned. Common `type` values include `pool`, `bot`, `kol`, `developer`, and platform tags.
+	Identity *EnrichedIdentity `json:"identity,omitempty"`
+
 	// Percentage Percentage of total supply held
 	Percentage float64 `json:"percentage"`
+
+	// Pnl Optional enrichment when `walletPnl` is requested and the wallet has traded this token. `wallet` is lifetime wallet PnL; `token` is flat per-token position PnL aligned with PnL V2.
+	Pnl *struct {
+		// Token Per-token PnL for the holder on this mint. Present when `walletPnl` enrichment is requested.
+		Token  *EnrichedTokenPnl  `json:"token,omitempty"`
+		Wallet *EnrichedWalletPnl `json:"wallet,omitempty"`
+	} `json:"pnl,omitempty"`
 
 	// Value Value of tokens held
 	Value struct {
@@ -1616,10 +1736,13 @@ type PaginatedHoldersResponse struct {
 	// Cursor Cursor for retrieving the next page. Null if no more pages.
 	Cursor *string `json:"cursor"`
 
+	// Enrich List of enrichment modules applied to this response (`identity`, `walletPnl`, `age`). Omitted when enrichment is not requested.
+	Enrich *[]string `json:"enrich,omitempty"`
+
 	// HasMore Indicates if there are more pages available
 	HasMore bool `json:"hasMore"`
 
-	// Limit Number of items requested per page
+	// Limit Number of holders per page that was used: the requested `limit`, capped at 5000, or at 1000 with `enrich`.
 	Limit int `json:"limit"`
 
 	// Total Total number of token holders
@@ -2343,6 +2466,9 @@ type WalletChartResponse struct {
 		} `json:"30d,omitempty"`
 	} `json:"pnl,omitempty"`
 }
+
+// WalletIdentityV2 Optional token-context identity enrichment for a holder wallet. Only known fields are returned. Common `type` values include `pool`, `bot`, `kol`, `developer`, and platform tags.
+type WalletIdentityV2 = EnrichedIdentity
 
 // WalletPnLResponse defines model for WalletPnLResponse.
 type WalletPnLResponse struct {
@@ -3091,17 +3217,20 @@ type GetTokensVolumeTimeframeParamsTimeframe string
 
 // GetTokensTokenAddressHoldersParams defines parameters for GetTokensTokenAddressHolders.
 type GetTokensTokenAddressHoldersParams struct {
-	// Enrich Optional enrichment modules. Use `identity`, `walletPnl`, `identity,walletPnl`, `all`, or `*`. When omitted, no extra enrichment work is done.
+	// Enrich Optional enrichment modules: `identity`, `walletPnl`, `age` (also `walletAge`), any comma-separated combination, `all`, or `*`. When omitted, no extra enrichment work is done.
 	Enrich *string `form:"enrich,omitempty" json:"enrich,omitempty"`
 }
 
 // GetTokensTokenAddressHoldersPaginatedParams defines parameters for GetTokensTokenAddressHoldersPaginated.
 type GetTokensTokenAddressHoldersPaginatedParams struct {
-	// Limit Number of holders to return per page (min: 1, max: 5000, default: 1000)
+	// Limit Number of holders to return per page (min: 1, max: 5000, default: 1000). At most 1000 when `enrich` is set; the response's `limit` is the size used.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Cursor Cursor for pagination. Use the cursor from the previous response to get the next page.
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Enrich Optional enrichment modules: `identity`, `walletPnl`, `age` (also `walletAge`), any comma-separated combination, `all`, or `*`. When omitted, no extra enrichment work is done.
+	Enrich *string `form:"enrich,omitempty" json:"enrich,omitempty"`
 }
 
 // GetTopPerformersTimeframeParamsTimeframe defines parameters for GetTopPerformersTimeframe.
@@ -4034,14 +4163,14 @@ type ClientInterface interface {
 
 	// GetTokensTokenAddressHolders Get Token Holders (Top 100)
 	//
-	// Gets the top 100 holders for a specific token and the total holder count. Optional enrichment adds wallet identity (`?enrich=identity`) and/or PnL (`?enrich=walletPnl`). Use `?enrich=identity,walletPnl`, `?enrich=all`, or `?enrich=*` for both. When enrichment is requested, the response includes an `enrich` array listing applied modules. `pnl.token` uses the same flat field set as PnL V2 (`invested`, `proceeds`, trade counts, volume, timing, `avgCost`, `holdTimeSecs`). `pnl.wallet` is lifetime wallet PnL. Enrichment fields are omitted per account when not applicable, for example, pool accounts may have `identity` only, and wallets with no trade history for the token omit `pnl`.
+	// Gets the top 100 holders for a specific token and the total holder count. Optional enrichment adds wallet identity (`?enrich=identity`), PnL (`?enrich=walletPnl`) and wallet age (`?enrich=age`): when each holder was first funded, and by whom. Combine modules with commas, for example `?enrich=identity,age`, or use `?enrich=all` or `?enrich=*` for all of them. Known exchange wallets in `identity` carry their exchange logo. When enrichment is requested, the response includes an `enrich` array listing applied modules. `pnl.token` uses the same flat field set as PnL V2 (`invested`, `proceeds`, trade counts, volume, timing, `avgCost`, `holdTimeSecs`). `pnl.wallet` is lifetime wallet PnL. Enrichment fields are omitted per account when not applicable, for example, pool accounts may have `identity` only, and wallets with no trade history for the token omit `pnl`.
 	//
 	// Corresponds with GET /tokens/{tokenAddress}/holders (the `GetTokensTokenAddressHolders` operationId).
 	GetTokensTokenAddressHolders(ctx context.Context, tokenAddress string, params *GetTokensTokenAddressHoldersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetTokensTokenAddressHoldersPaginated Get All Token Holders (Paginated)
 	//
-	// Gets token holders with cursor-based pagination support. Returns holders sorted by amount in descending order.
+	// Gets token holders with cursor-based pagination support. Returns holders sorted by amount in descending order. Optional enrichment works as on the top 100 holders endpoint: `?enrich=identity`, `walletPnl`, `age`, any comma-separated combination, or `all`. With enrichment a page holds at most 1000 holders.
 	//
 	// Corresponds with GET /tokens/{tokenAddress}/holders/paginated (the `GetTokensTokenAddressHoldersPaginated` operationId).
 	GetTokensTokenAddressHoldersPaginated(ctx context.Context, tokenAddress string, params *GetTokensTokenAddressHoldersPaginatedParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4875,7 +5004,7 @@ func (c *Client) GetTokensTokenAddressAth(ctx context.Context, tokenAddress stri
 
 // GetTokensTokenAddressHolders Get Token Holders (Top 100)
 //
-// Gets the top 100 holders for a specific token and the total holder count. Optional enrichment adds wallet identity (`?enrich=identity`) and/or PnL (`?enrich=walletPnl`). Use `?enrich=identity,walletPnl`, `?enrich=all`, or `?enrich=*` for both. When enrichment is requested, the response includes an `enrich` array listing applied modules. `pnl.token` uses the same flat field set as PnL V2 (`invested`, `proceeds`, trade counts, volume, timing, `avgCost`, `holdTimeSecs`). `pnl.wallet` is lifetime wallet PnL. Enrichment fields are omitted per account when not applicable, for example, pool accounts may have `identity` only, and wallets with no trade history for the token omit `pnl`.
+// Gets the top 100 holders for a specific token and the total holder count. Optional enrichment adds wallet identity (`?enrich=identity`), PnL (`?enrich=walletPnl`) and wallet age (`?enrich=age`): when each holder was first funded, and by whom. Combine modules with commas, for example `?enrich=identity,age`, or use `?enrich=all` or `?enrich=*` for all of them. Known exchange wallets in `identity` carry their exchange logo. When enrichment is requested, the response includes an `enrich` array listing applied modules. `pnl.token` uses the same flat field set as PnL V2 (`invested`, `proceeds`, trade counts, volume, timing, `avgCost`, `holdTimeSecs`). `pnl.wallet` is lifetime wallet PnL. Enrichment fields are omitted per account when not applicable, for example, pool accounts may have `identity` only, and wallets with no trade history for the token omit `pnl`.
 //
 // Corresponds with GET /tokens/{tokenAddress}/holders (the `GetTokensTokenAddressHolders` operationId).
 func (c *Client) GetTokensTokenAddressHolders(ctx context.Context, tokenAddress string, params *GetTokensTokenAddressHoldersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -4892,7 +5021,7 @@ func (c *Client) GetTokensTokenAddressHolders(ctx context.Context, tokenAddress 
 
 // GetTokensTokenAddressHoldersPaginated Get All Token Holders (Paginated)
 //
-// Gets token holders with cursor-based pagination support. Returns holders sorted by amount in descending order.
+// Gets token holders with cursor-based pagination support. Returns holders sorted by amount in descending order. Optional enrichment works as on the top 100 holders endpoint: `?enrich=identity`, `walletPnl`, `age`, any comma-separated combination, or `all`. With enrichment a page holds at most 1000 holders.
 //
 // Corresponds with GET /tokens/{tokenAddress}/holders/paginated (the `GetTokensTokenAddressHoldersPaginated` operationId).
 func (c *Client) GetTokensTokenAddressHoldersPaginated(ctx context.Context, tokenAddress string, params *GetTokensTokenAddressHoldersPaginatedParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -9257,6 +9386,18 @@ func NewGetTokensTokenAddressHoldersPaginatedRequest(server string, tokenAddress
 
 		}
 
+		if params.Enrich != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "enrich", *params.Enrich, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -10822,7 +10963,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetTokensTokenAddressHoldersWithResponse Get Token Holders (Top 100)
 	//
-	// Gets the top 100 holders for a specific token and the total holder count. Optional enrichment adds wallet identity (`?enrich=identity`) and/or PnL (`?enrich=walletPnl`). Use `?enrich=identity,walletPnl`, `?enrich=all`, or `?enrich=*` for both. When enrichment is requested, the response includes an `enrich` array listing applied modules. `pnl.token` uses the same flat field set as PnL V2 (`invested`, `proceeds`, trade counts, volume, timing, `avgCost`, `holdTimeSecs`). `pnl.wallet` is lifetime wallet PnL. Enrichment fields are omitted per account when not applicable, for example, pool accounts may have `identity` only, and wallets with no trade history for the token omit `pnl`.
+	// Gets the top 100 holders for a specific token and the total holder count. Optional enrichment adds wallet identity (`?enrich=identity`), PnL (`?enrich=walletPnl`) and wallet age (`?enrich=age`): when each holder was first funded, and by whom. Combine modules with commas, for example `?enrich=identity,age`, or use `?enrich=all` or `?enrich=*` for all of them. Known exchange wallets in `identity` carry their exchange logo. When enrichment is requested, the response includes an `enrich` array listing applied modules. `pnl.token` uses the same flat field set as PnL V2 (`invested`, `proceeds`, trade counts, volume, timing, `avgCost`, `holdTimeSecs`). `pnl.wallet` is lifetime wallet PnL. Enrichment fields are omitted per account when not applicable, for example, pool accounts may have `identity` only, and wallets with no trade history for the token omit `pnl`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -10831,7 +10972,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetTokensTokenAddressHoldersPaginatedWithResponse Get All Token Holders (Paginated)
 	//
-	// Gets token holders with cursor-based pagination support. Returns holders sorted by amount in descending order.
+	// Gets token holders with cursor-based pagination support. Returns holders sorted by amount in descending order. Optional enrichment works as on the top 100 holders endpoint: `?enrich=identity`, `walletPnl`, `age`, any comma-separated combination, or `all`. With enrichment a page holds at most 1000 holders.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -13961,7 +14102,7 @@ func (c *ClientWithResponses) GetTokensTokenAddressAthWithResponse(ctx context.C
 
 // GetTokensTokenAddressHoldersWithResponse Get Token Holders (Top 100)
 //
-// Gets the top 100 holders for a specific token and the total holder count. Optional enrichment adds wallet identity (`?enrich=identity`) and/or PnL (`?enrich=walletPnl`). Use `?enrich=identity,walletPnl`, `?enrich=all`, or `?enrich=*` for both. When enrichment is requested, the response includes an `enrich` array listing applied modules. `pnl.token` uses the same flat field set as PnL V2 (`invested`, `proceeds`, trade counts, volume, timing, `avgCost`, `holdTimeSecs`). `pnl.wallet` is lifetime wallet PnL. Enrichment fields are omitted per account when not applicable, for example, pool accounts may have `identity` only, and wallets with no trade history for the token omit `pnl`.
+// Gets the top 100 holders for a specific token and the total holder count. Optional enrichment adds wallet identity (`?enrich=identity`), PnL (`?enrich=walletPnl`) and wallet age (`?enrich=age`): when each holder was first funded, and by whom. Combine modules with commas, for example `?enrich=identity,age`, or use `?enrich=all` or `?enrich=*` for all of them. Known exchange wallets in `identity` carry their exchange logo. When enrichment is requested, the response includes an `enrich` array listing applied modules. `pnl.token` uses the same flat field set as PnL V2 (`invested`, `proceeds`, trade counts, volume, timing, `avgCost`, `holdTimeSecs`). `pnl.wallet` is lifetime wallet PnL. Enrichment fields are omitted per account when not applicable, for example, pool accounts may have `identity` only, and wallets with no trade history for the token omit `pnl`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -13976,7 +14117,7 @@ func (c *ClientWithResponses) GetTokensTokenAddressHoldersWithResponse(ctx conte
 
 // GetTokensTokenAddressHoldersPaginatedWithResponse Get All Token Holders (Paginated)
 //
-// Gets token holders with cursor-based pagination support. Returns holders sorted by amount in descending order.
+// Gets token holders with cursor-based pagination support. Returns holders sorted by amount in descending order. Optional enrichment works as on the top 100 holders endpoint: `?enrich=identity`, `walletPnl`, `age`, any comma-separated combination, or `all`. With enrichment a page holds at most 1000 holders.
 //
 // Returns a wrapper object for the known response body format(s).
 //

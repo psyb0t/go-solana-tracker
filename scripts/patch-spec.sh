@@ -3,6 +3,8 @@
 # Nullable single types become type + nullable. The integer/string/null cursor
 # becomes nullable anyOf, preserving both wire types. The version is set to
 # 3.0.3 after conversion. No operations or response schemas are removed.
+# The source references WalletIdentityV2 without defining it, so an alias to
+# EnrichedIdentity is added when the schema is missing.
 # Keep generated descriptions plain by normalizing punctuation and filler.
 set -euo pipefail
 trap 'printf "patch-spec failed at line %s\n" "$LINENO" >&2' ERR
@@ -38,6 +40,10 @@ main() {
 			  else .anyOf = ($nonNull | map({type: .})) end
 		else . end)
 		| .openapi = "3.0.3"
+		| if .components.schemas.WalletIdentityV2 == null then
+			.components.schemas.WalletIdentityV2 =
+				{"$ref": "#/components/schemas/EnrichedIdentity"}
+		else . end
 		| walk(if type == "object" and (.description? | type == "string")
 			then .description |=
 				(gsub(" *[\u2013\u2014] *"; ", ") | gsub("comprehensive "; ""))

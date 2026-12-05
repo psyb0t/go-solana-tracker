@@ -2,6 +2,15 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.4.1, 2026-12-05
+
+- Added `Age` to `HolderAccount` and `PaginatedHolderAccount`: when a holder received its first incoming transfer, who sent it, and the transfer details. It is set only when the `age` enrichment is requested.
+- Added `Enrich` to `GetTokensTokenAddressHoldersPaginatedParams`, and `NewGetTokensTokenAddressHoldersPaginatedRequest` sends it as the `enrich` query parameter. Accepted modules are `identity`, `walletPnl`, `age` (also `walletAge`), comma-separated combinations, `all` and `*`.
+- Added `Identity` and `Pnl` to `PaginatedHolderAccount`, and `Enrich` to `PaginatedHoldersResponse`, which lists the modules applied.
+- Added `Exchange` (`Name` and `Image`) to `EnrichedIdentity`, set when the wallet is a known exchange wallet.
+- Added the type `WalletIdentityV2` to the REST package as an alias of `EnrichedIdentity`. The upstream spec references it without defining it, so `scripts/patch-spec.sh` now adds the alias when the schema is missing.
+- Updated the doc comments for the holders endpoint and `HoldersResponse.Enrich` to describe the `age` module.
+
 ## v0.4.0, 2026-11-18
 
 - Changed `TradesResponse.NextCursor` from `*int` to `*string`. Code that reads the cursor as an integer must treat it as a string and pass it back unchanged as `cursor`.
