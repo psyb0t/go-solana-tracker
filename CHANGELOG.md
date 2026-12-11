@@ -2,6 +2,11 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.4.2, 2026-12-11
+
+- Raised the minimum Go version in `go.mod` from 1.26.11 to 1.26.12, which fixes the `net/http` vulnerabilities GO-2026-7052, GO-2026-7051 and GO-2026-7049 found by govulncheck. The development image uses the matching base image.
+- The regenerated specs produced no change to the exported API.
+
 ## v0.4.1, 2026-12-05
 
 - Added `Age` to `HolderAccount` and `PaginatedHolderAccount`: when a holder received its first incoming transfer, who sent it, and the transfer details. It is set only when the `age` enrichment is requested.
