@@ -134,7 +134,7 @@ const SniperTrackingAddressTemplate = "/"
 
 // InsiderTrackingAddressTemplate is the address of the InsiderTracking channel.
 //
-// Subscribe to insider balance and percentage changes for a token
+// Subscribe to insiders of a token: wallets linked to its creator by funding, transfers or fee payments. Get a message when an insider is found, with how it is linked, and when an insider balance changes.
 const InsiderTrackingAddressTemplate = "/"
 
 // DeveloperHoldingsAddressTemplate is the address of the DeveloperHoldings channel.
@@ -186,6 +186,11 @@ const FeeTrackingAddressTemplate = "/"
 //
 // Subscribe to bundler wallet activity changes for a token
 const BundlersAddressTemplate = "/"
+
+// FreshWalletsAddressTemplate is the address of the FreshWallets channel.
+//
+// Subscribe to the fresh wallets of a token: wallets that were at most 24 hours old when they first got it. Get a message each time a fresh wallet balance changes, with the share all fresh wallets hold.
+const FreshWalletsAddressTemplate = "/"
 
 // DcaJupiterAddressTemplate is the address of the DcaJupiter channel.
 //
@@ -408,7 +413,7 @@ func (v LatestJoinedPayload) Validate() error {
 	return nil
 }
 
-// Examples: {"data":{"events":{"15m":{"priceChangePercentage":0},"1h":{"priceChangePercentage":0},"1m":{"priceChangePercentage":0},"24h":{"priceChangePercentage":0},"30m":{"priceChangePercentage":0},"4h":{"priceChangePercentage":0},"5m":{"priceChangePercentage":0}},"pools":[{"createdAt":1723727770351,"creation":{"created_time":1772316351,"created_tx":"5WYyUdhqy6M83g49rK8goD8HeaVfQpzeKqgXk3Guqh9rFHXWg6jLLaZ4QsCLowMzveec9UtR9bQBdf6iVkQuE6c6","creator":"CQdrEsYAxRqkwmpycuTwnMKggr3cr9fqY8Qma4J9TudY"},"curvePercentage":45.5,"decimals":6,"deployer":"4Rz5xqikxtZ2s7wE9uQ6n2oLXQi6K65XGoYpKxf24Hqo","lastUpdated":1723727796824,"liquidity":{"quote":62.5,"usd":8907.76},"lpBurn":100,"market":"pumpfun","marketCap":{"quote":29.854,"usd":4289.23},"poolId":"GmJaZvdNptvofC4qe3tvuBNgqLm65p1of5pk6JFHpump","price":{"quote":2.9854e-8,"usd":0.00000429},"quoteToken":"So11111111111111111111111111111111111111112","security":{"freezeAuthority":null,"mintAuthority":null},"tokenAddress":"AmJaZvdNptvofC4qe3tvuBNgqLm65p1of5pk6JFHpump","tokenSupply":1000000000000000,"txns":{"buys":45,"sells":23,"total":68,"volume":12500,"volume24h":15644}}],"risk":{"dev":{"amount":0,"percentage":0},"insiders":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"jupiterVerified":false,"risks":[{"description":"This token has no social media links","level":"warning","name":"No social media","score":2000},{"description":"No raydium liquidity pool, bonding curve not complete","level":"warning","name":"Bonding curve not complete","score":4000}],"rugged":false,"score":5,"snipers":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"top10":0},"token":{"createdOn":"https://pump.fun","creation":{"created_time":1723727770,"created_tx":"5KtPn1...","creator":"4Rz5xqikxtZ2s7wE9uQ6n2oLXQi6K65XGoYpKxf24Hqo"},"decimals":6,"description":"An example token for demonstration","hasFileMetaData":true,"image":"https://image.solanatracker.io/proxy?url=example","mint":"AmJaZvdNptvofC4qe3tvuBNgqLm65p1of5pk6JFHpump","name":"Example Token","strictSocials":{"telegram":"https://t.me/example","twitter":"https://twitter.com/example","website":"https://example.com"},"symbol":"EXAMPLE","uri":"https://cf-ipfs.com/ipfs/QmVrh4ER81fns3S4QU48WiBuhiusc1KsCxsM8mSs1bEGPv"}},"room":"latest","type":"message"}
+// Examples: {"data":{"events":{"15m":{"priceChangePercentage":0},"1h":{"priceChangePercentage":0},"1m":{"priceChangePercentage":0},"24h":{"priceChangePercentage":0},"30m":{"priceChangePercentage":0},"4h":{"priceChangePercentage":0},"5m":{"priceChangePercentage":0}},"pools":[{"createdAt":1723727770351,"creation":{"created_time":1772316351,"created_tx":"5WYyUdhqy6M83g49rK8goD8HeaVfQpzeKqgXk3Guqh9rFHXWg6jLLaZ4QsCLowMzveec9UtR9bQBdf6iVkQuE6c6","creator":"CQdrEsYAxRqkwmpycuTwnMKggr3cr9fqY8Qma4J9TudY"},"curvePercentage":45.5,"decimals":6,"deployer":"4Rz5xqikxtZ2s7wE9uQ6n2oLXQi6K65XGoYpKxf24Hqo","lastUpdated":1723727796824,"liquidity":{"quote":62.5,"usd":8907.76},"lpBurn":100,"market":"pumpfun","marketCap":{"quote":29.854,"usd":4289.23},"poolId":"GmJaZvdNptvofC4qe3tvuBNgqLm65p1of5pk6JFHpump","price":{"quote":2.9854e-8,"usd":0.00000429},"quoteToken":"So11111111111111111111111111111111111111112","security":{"freezeAuthority":null,"mintAuthority":null},"tokenAddress":"AmJaZvdNptvofC4qe3tvuBNgqLm65p1of5pk6JFHpump","tokenSupply":1000000000000000,"txns":{"buys":45,"sells":23,"total":68,"volume":12500,"volume24h":15644}}],"risk":{"dev":{"amount":0,"percentage":0},"fresh":{"count":0,"totalBalance":0,"totalInitialBalance":0,"totalInitialPercentage":0,"totalPercentage":0,"wallets":[]},"insiders":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"jupiterVerified":false,"risks":[{"description":"This token has no social media links","level":"warning","name":"No social media","score":2000},{"description":"No raydium liquidity pool, bonding curve not complete","level":"warning","name":"Bonding curve not complete","score":4000}],"rugged":false,"score":5,"snipers":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"top10":0},"token":{"createdOn":"https://pump.fun","creation":{"created_time":1723727770,"created_tx":"5KtPn1...","creator":"4Rz5xqikxtZ2s7wE9uQ6n2oLXQi6K65XGoYpKxf24Hqo"},"decimals":6,"description":"An example token for demonstration","hasFileMetaData":true,"image":"https://image.solanatracker.io/proxy?url=example","mint":"AmJaZvdNptvofC4qe3tvuBNgqLm65p1of5pk6JFHpump","name":"Example Token","strictSocials":{"telegram":"https://t.me/example","twitter":"https://twitter.com/example","website":"https://example.com"},"symbol":"EXAMPLE","uri":"https://cf-ipfs.com/ipfs/QmVrh4ER81fns3S4QU48WiBuhiusc1KsCxsM8mSs1bEGPv"}},"room":"latest","type":"message"}
 type LatestMessagePayload struct {
 	Type string `json:"type"`
 	// Default: "latest"
@@ -1480,8 +1485,10 @@ func (v EventsN24h) Validate() error {
 }
 
 type Risk struct {
-	Snipers         *RiskSnipers    `json:"snipers,omitempty"`
-	Insiders        *RiskInsiders   `json:"insiders,omitempty"`
+	Snipers  *RiskSnipers  `json:"snipers,omitempty"`
+	Insiders *RiskInsiders `json:"insiders,omitempty"`
+	// Fresh wallets: wallets at most 24 hours old when they first got the token. `count` and the totals cover every fresh wallet; `wallets` lists up to 30 that hold the most, but can be empty for tokens with several hundred fresh wallets.
+	Fresh           *RiskFresh      `json:"fresh,omitempty"`
 	Top10           *float64        `json:"top10,omitempty"`
 	Dev             *RiskDev        `json:"dev,omitempty"`
 	Rugged          *bool           `json:"rugged,omitempty"`
@@ -1519,6 +1526,11 @@ func (v Risk) Validate() error {
 	if v.Insiders != nil {
 		if err := (*v.Insiders).Validate(); err != nil {
 			return ctxerrors.Wrap(err, "insiders")
+		}
+	}
+	if v.Fresh != nil {
+		if err := (*v.Fresh).Validate(); err != nil {
+			return ctxerrors.Wrap(err, "fresh")
 		}
 	}
 	if v.Dev != nil {
@@ -1577,7 +1589,7 @@ func (v RiskSnipers) Validate() error {
 }
 
 type RiskSnipersWalletsItem struct {
-	Address    *string  `json:"address,omitempty"`
+	Wallet     *string  `json:"wallet,omitempty"`
 	Balance    *float64 `json:"balance,omitempty"`
 	Percentage *float64 `json:"percentage,omitempty"`
 }
@@ -1647,9 +1659,13 @@ func (v RiskInsiders) Validate() error {
 }
 
 type RiskInsidersWalletsItem struct {
-	Address    *string  `json:"address,omitempty"`
+	Wallet     *string  `json:"wallet,omitempty"`
 	Balance    *float64 `json:"balance,omitempty"`
 	Percentage *float64 `json:"percentage,omitempty"`
+	// How the wallet is linked to the creator, such as creatorFunded, sharedFunder or batch
+	Link *string `json:"link,omitempty"`
+	// The wallet the link goes through
+	Via *string `json:"via,omitempty"`
 }
 
 // UnmarshalJSON decodes RiskInsidersWalletsItem strictly. Required properties must be
@@ -1673,6 +1689,85 @@ func (v *RiskInsidersWalletsItem) UnmarshalJSON(data []byte) error {
 
 // Validate checks the constraints the schema declares for RiskInsidersWalletsItem.
 func (v RiskInsidersWalletsItem) Validate() error {
+
+	return nil
+}
+
+// Fresh wallets: wallets at most 24 hours old when they first got the token. `count` and the totals cover every fresh wallet; `wallets` lists up to 30 that hold the most, but can be empty for tokens with several hundred fresh wallets.
+type RiskFresh struct {
+	Count                  *int64                 `json:"count,omitempty"`
+	TotalBalance           *float64               `json:"totalBalance,omitempty"`
+	TotalPercentage        *float64               `json:"totalPercentage,omitempty"`
+	TotalInitialBalance    *float64               `json:"totalInitialBalance,omitempty"`
+	TotalInitialPercentage *float64               `json:"totalInitialPercentage,omitempty"`
+	Wallets                []RiskFreshWalletsItem `json:"wallets,omitempty"`
+}
+
+// UnmarshalJSON decodes RiskFresh strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *RiskFresh) UnmarshalJSON(data []byte) error {
+	if _, err := asyncapirt.DecodeObject(data, "RiskFresh"); err != nil {
+		return err
+	}
+
+	type plain RiskFresh
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("RiskFresh", err)
+	}
+
+	*v = RiskFresh(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for RiskFresh.
+func (v RiskFresh) Validate() error {
+	if v.Wallets != nil {
+		for i0, item0 := range v.Wallets {
+			if err := item0.Validate(); err != nil {
+				return ctxerrors.Wrap(err, fmt.Sprintf("%s[%d]", "wallets", i0))
+			}
+		}
+	}
+
+	return nil
+}
+
+type RiskFreshWalletsItem struct {
+	Wallet            *string  `json:"wallet,omitempty"`
+	Balance           *float64 `json:"balance,omitempty"`
+	Percentage        *float64 `json:"percentage,omitempty"`
+	InitialBalance    *float64 `json:"initialBalance,omitempty"`
+	InitialPercentage *float64 `json:"initialPercentage,omitempty"`
+	// When the wallet was created, Unix milliseconds
+	CreatedAt *int64 `json:"createdAt,omitempty"`
+	// When the wallet first got the token, Unix milliseconds
+	BuyTime *int64 `json:"buyTime,omitempty"`
+}
+
+// UnmarshalJSON decodes RiskFreshWalletsItem strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *RiskFreshWalletsItem) UnmarshalJSON(data []byte) error {
+	if _, err := asyncapirt.DecodeObject(data, "RiskFreshWalletsItem"); err != nil {
+		return err
+	}
+
+	type plain RiskFreshWalletsItem
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("RiskFreshWalletsItem", err)
+	}
+
+	*v = RiskFreshWalletsItem(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for RiskFreshWalletsItem.
+func (v RiskFreshWalletsItem) Validate() error {
 
 	return nil
 }
@@ -5358,7 +5453,7 @@ func (v GraduatingJoinedPayload) Validate() error {
 	return nil
 }
 
-// Examples: {"data":{"buys":2,"events":{"15m":{"priceChangePercentage":0},"1h":{"priceChangePercentage":0},"1m":{"priceChangePercentage":0},"24h":{"priceChangePercentage":0},"30m":{"priceChangePercentage":0},"4h":{"priceChangePercentage":0},"5m":{"priceChangePercentage":0}},"pools":[{"createdAt":1752091417977,"curvePercentage":89.2,"decimals":6,"deployer":"J5gXsyettqJsMScenY7q7KnNDcojmaKX9jeBCNAMCgBW","lastUpdated":1752091418185,"launchpad":{"baseLiquidity":{"amount":1073025605.596382,"usd":4865.12},"logo":"https://sapphire-working-koi-276.mypinata.cloud/ipfs/bafkreicgnuyebtmnyhmjbwd32t5w2hcwbtwqlrxsc5eedpgtjy7q4remfa","name":"letsbonk.fun","quoteLiquidity":{"amount":30.000852951,"usd":4708.85},"url":"https://letsbonk.fun/"},"liquidity":{"quote":60.997,"usd":9573.96},"lpBurn":100,"market":"raydium-launchpad","marketCap":{"quote":28.887,"usd":4534.02},"poolId":"6zSZt11CQnNL1cyEMAMgdsgyNgB84iqwMWmdqmiKKQFh","price":{"quote":2.8887e-8,"usd":0.00000453},"quoteToken":"So11111111111111111111111111111111111111112","security":{"freezeAuthority":null,"mintAuthority":null},"tokenAddress":"FS53KrzKqNTp3CS7YDSJ61rgyN1cMyUhAbJrn4tbonk","tokenSupply":1000000000,"txns":{"buys":2,"sells":0,"total":2,"volume":109,"volume24h":109}}],"risk":{"dev":{"amount":0,"percentage":0},"insiders":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"risks":[{"description":"No Raydium liquidity pool, bonding curve not complete","level":"warning","name":"Bonding curve not complete","score":4000}],"rugged":false,"score":3,"snipers":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"top10":1.7374},"sells":0,"token":{"creation":{"created_time":1752091418,"created_tx":"4cD9Dfwqmcv9PgsAKS36UJ3sXMTNgbnd858kAXzA2h3HW8TEqoWEaqNYbqf1ABw4rXPiu2G1DvELLtvUvhqwAL1Q","creator":"J5gXsyettqJsMScenY7q7KnNDcojmaKX9jeBCNAMCgBW"},"decimals":6,"description":"A token demonstrating buy mechanics","hasFileMetaData":true,"image":"https://image.solanatracker.io/proxy?url=https%3A%2F%2Fmetadata.pumplify.eu%2Fdata%2FQmbrz6CHYyjSu74HyPh8bUCh2ULKtdp7wffJSzKfw5UTCZ","mint":"FS53KrzKqNTp3CS7YDSJ61rgyN1cMyUhAbJrn4tbonk","name":"The Buy Mechanism","strictSocials":{"twitter":"https://x.com/i/communities/1943034658800963764"},"symbol":"BUY","twitter":"https://x.com/i/communities/1943034658800963764","uri":"https://metadata.pumplify.eu/data/QmcqFDJBnt693eEWSq4xXg31vtfoV3g2PpuEJ5jTyC78hC"},"txns":2},"room":"graduating","type":"message"}
+// Examples: {"data":{"buys":2,"events":{"15m":{"priceChangePercentage":0},"1h":{"priceChangePercentage":0},"1m":{"priceChangePercentage":0},"24h":{"priceChangePercentage":0},"30m":{"priceChangePercentage":0},"4h":{"priceChangePercentage":0},"5m":{"priceChangePercentage":0}},"pools":[{"createdAt":1752091417977,"curvePercentage":89.2,"decimals":6,"deployer":"J5gXsyettqJsMScenY7q7KnNDcojmaKX9jeBCNAMCgBW","lastUpdated":1752091418185,"launchpad":{"baseLiquidity":{"amount":1073025605.596382,"usd":4865.12},"logo":"https://sapphire-working-koi-276.mypinata.cloud/ipfs/bafkreicgnuyebtmnyhmjbwd32t5w2hcwbtwqlrxsc5eedpgtjy7q4remfa","name":"letsbonk.fun","quoteLiquidity":{"amount":30.000852951,"usd":4708.85},"url":"https://letsbonk.fun/"},"liquidity":{"quote":60.997,"usd":9573.96},"lpBurn":100,"market":"raydium-launchpad","marketCap":{"quote":28.887,"usd":4534.02},"poolId":"6zSZt11CQnNL1cyEMAMgdsgyNgB84iqwMWmdqmiKKQFh","price":{"quote":2.8887e-8,"usd":0.00000453},"quoteToken":"So11111111111111111111111111111111111111112","security":{"freezeAuthority":null,"mintAuthority":null},"tokenAddress":"FS53KrzKqNTp3CS7YDSJ61rgyN1cMyUhAbJrn4tbonk","tokenSupply":1000000000,"txns":{"buys":2,"sells":0,"total":2,"volume":109,"volume24h":109}}],"risk":{"dev":{"amount":0,"percentage":0},"fresh":{"count":0,"totalBalance":0,"totalInitialBalance":0,"totalInitialPercentage":0,"totalPercentage":0,"wallets":[]},"insiders":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"risks":[{"description":"No Raydium liquidity pool, bonding curve not complete","level":"warning","name":"Bonding curve not complete","score":4000}],"rugged":false,"score":3,"snipers":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"top10":1.7374},"sells":0,"token":{"creation":{"created_time":1752091418,"created_tx":"4cD9Dfwqmcv9PgsAKS36UJ3sXMTNgbnd858kAXzA2h3HW8TEqoWEaqNYbqf1ABw4rXPiu2G1DvELLtvUvhqwAL1Q","creator":"J5gXsyettqJsMScenY7q7KnNDcojmaKX9jeBCNAMCgBW"},"decimals":6,"description":"A token demonstrating buy mechanics","hasFileMetaData":true,"image":"https://image.solanatracker.io/proxy?url=https%3A%2F%2Fmetadata.pumplify.eu%2Fdata%2FQmbrz6CHYyjSu74HyPh8bUCh2ULKtdp7wffJSzKfw5UTCZ","mint":"FS53KrzKqNTp3CS7YDSJ61rgyN1cMyUhAbJrn4tbonk","name":"The Buy Mechanism","strictSocials":{"twitter":"https://x.com/i/communities/1943034658800963764"},"symbol":"BUY","twitter":"https://x.com/i/communities/1943034658800963764","uri":"https://metadata.pumplify.eu/data/QmcqFDJBnt693eEWSq4xXg31vtfoV3g2PpuEJ5jTyC78hC"},"txns":2},"room":"graduating","type":"message"}
 type GraduatingMessagePayload struct {
 	Type string `json:"type"`
 	// Graduating room (graduating or graduating:{market}:{sol})
@@ -5679,7 +5774,7 @@ func (v GraduatedJoinedPayload) Validate() error {
 	return nil
 }
 
-// Examples: {"data":{"events":{"15m":{"priceChangePercentage":0},"1h":{"priceChangePercentage":0},"1m":{"priceChangePercentage":0},"24h":{"priceChangePercentage":0},"30m":{"priceChangePercentage":0},"4h":{"priceChangePercentage":0},"5m":{"priceChangePercentage":0}},"pools":[{"createdAt":1723727770351,"creation":{"created_time":1772316351,"created_tx":"5WYyUdhqy6M83g49rK8goD8HeaVfQpzeKqgXk3Guqh9rFHXWg6jLLaZ4QsCLowMzveec9UtR9bQBdf6iVkQuE6c6","creator":"CQdrEsYAxRqkwmpycuTwnMKggr3cr9fqY8Qma4J9TudY"},"decimals":6,"deployer":"4Rz5xqikxtZ2s7wE9uQ6n2oLXQi6K65XGoYpKxf24Hqo","lastUpdated":1723727796824,"liquidity":{"quote":62,"usd":8907.76},"lpBurn":100,"market":"raydium","marketCap":{"quote":29.854,"usd":4289.23},"poolId":"GmJaZvdNptvofC4qe3tvuBNgqLm65p1of5pk6JFHpump","price":{"quote":2.9854e-8,"usd":0.00000429},"quoteToken":"So11111111111111111111111111111111111111112","security":{"freezeAuthority":null,"mintAuthority":null},"tokenAddress":"AmJaZvdNptvofC4qe3tvuBNgqLm65p1of5pk6JFHpump","tokenSupply":1000000000000000,"txns":{"buys":45,"sells":23,"total":68,"volume":12500,"volume24h":15644}}],"risk":{"dev":{"amount":0,"percentage":0},"insiders":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"jupiterVerified":false,"risks":[{"description":"This token has no social media links","level":"warning","name":"No social media","score":2000}],"rugged":false,"score":5,"snipers":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"top10":0},"token":{"createdOn":"https://pump.fun","creation":{"created_time":1723727770,"created_tx":"5KtPn1...","creator":"4Rz5xqikxtZ2s7wE9uQ6n2oLXQi6K65XGoYpKxf24Hqo"},"decimals":6,"hasFileMetaData":true,"mint":"AmJaZvdNptvofC4qe3tvuBNgqLm65p1of5pk6JFHpump","name":"Token Name","symbol":"GRAD","uri":"https://cf-ipfs.com/ipfs/QmVrh4ER81fns3S4QU48WiBuhiusc1KsCxsM8mSs1bEGPv"}},"room":"graduated","type":"message"}
+// Examples: {"data":{"events":{"15m":{"priceChangePercentage":0},"1h":{"priceChangePercentage":0},"1m":{"priceChangePercentage":0},"24h":{"priceChangePercentage":0},"30m":{"priceChangePercentage":0},"4h":{"priceChangePercentage":0},"5m":{"priceChangePercentage":0}},"pools":[{"createdAt":1723727770351,"creation":{"created_time":1772316351,"created_tx":"5WYyUdhqy6M83g49rK8goD8HeaVfQpzeKqgXk3Guqh9rFHXWg6jLLaZ4QsCLowMzveec9UtR9bQBdf6iVkQuE6c6","creator":"CQdrEsYAxRqkwmpycuTwnMKggr3cr9fqY8Qma4J9TudY"},"decimals":6,"deployer":"4Rz5xqikxtZ2s7wE9uQ6n2oLXQi6K65XGoYpKxf24Hqo","lastUpdated":1723727796824,"liquidity":{"quote":62,"usd":8907.76},"lpBurn":100,"market":"raydium","marketCap":{"quote":29.854,"usd":4289.23},"poolId":"GmJaZvdNptvofC4qe3tvuBNgqLm65p1of5pk6JFHpump","price":{"quote":2.9854e-8,"usd":0.00000429},"quoteToken":"So11111111111111111111111111111111111111112","security":{"freezeAuthority":null,"mintAuthority":null},"tokenAddress":"AmJaZvdNptvofC4qe3tvuBNgqLm65p1of5pk6JFHpump","tokenSupply":1000000000000000,"txns":{"buys":45,"sells":23,"total":68,"volume":12500,"volume24h":15644}}],"risk":{"dev":{"amount":0,"percentage":0},"fresh":{"count":0,"totalBalance":0,"totalInitialBalance":0,"totalInitialPercentage":0,"totalPercentage":0,"wallets":[]},"insiders":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"jupiterVerified":false,"risks":[{"description":"This token has no social media links","level":"warning","name":"No social media","score":2000}],"rugged":false,"score":5,"snipers":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"top10":0},"token":{"createdOn":"https://pump.fun","creation":{"created_time":1723727770,"created_tx":"5KtPn1...","creator":"4Rz5xqikxtZ2s7wE9uQ6n2oLXQi6K65XGoYpKxf24Hqo"},"decimals":6,"hasFileMetaData":true,"mint":"AmJaZvdNptvofC4qe3tvuBNgqLm65p1of5pk6JFHpump","name":"Token Name","symbol":"GRAD","uri":"https://cf-ipfs.com/ipfs/QmVrh4ER81fns3S4QU48WiBuhiusc1KsCxsM8mSs1bEGPv"}},"room":"graduated","type":"message"}
 type GraduatedMessagePayload struct {
 	Type string `json:"type"`
 	// Default: "graduated"
@@ -7281,7 +7376,7 @@ func (v CurveJoinedPayload) Validate() error {
 	return nil
 }
 
-// Examples: {"data":{"events":{"15m":{"priceChangePercentage":10.7},"1h":{"priceChangePercentage":25.3},"1m":{"priceChangePercentage":2.5},"24h":{"priceChangePercentage":125.9},"30m":{"priceChangePercentage":15.5},"4h":{"priceChangePercentage":45.7},"5m":{"priceChangePercentage":5.3}},"pools":[{"createdAt":1723727770351,"curve":"CurveAddress","curvePercentage":30,"decimals":6,"deployer":"DeployerAddress","lastUpdated":1723727796824,"liquidity":{"quote":45.5,"usd":6542.25},"lpBurn":100,"market":"pumpfun","marketCap":{"quote":23400,"usd":3361560},"poolId":"PoolAddress","price":{"quote":0.0000234,"usd":0.00336156},"quoteToken":"So11111111111111111111111111111111111111112","security":{"freezeAuthority":null,"mintAuthority":null},"tokenAddress":"TokenMintAddress","tokenSupply":1000000000,"txns":{"buys":67,"sells":23,"total":90,"volume":8500,"volume24h":8500}}],"risk":{"dev":{"amount":0,"percentage":0},"insiders":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"risks":[],"rugged":false,"score":0,"snipers":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"top10":0},"token":{"createdOn":"https://pump.fun","creation":{"created_time":1723727770,"created_tx":"TxSignature","creator":"DeployerAddress"},"decimals":6,"hasFileMetaData":true,"mint":"TokenMintAddress","name":"Example Curve Token","symbol":"CURVE","uri":"https://ipfs.io/ipfs/..."}},"room":"pumpfun:curve:30","type":"message"}
+// Examples: {"data":{"events":{"15m":{"priceChangePercentage":10.7},"1h":{"priceChangePercentage":25.3},"1m":{"priceChangePercentage":2.5},"24h":{"priceChangePercentage":125.9},"30m":{"priceChangePercentage":15.5},"4h":{"priceChangePercentage":45.7},"5m":{"priceChangePercentage":5.3}},"pools":[{"createdAt":1723727770351,"curve":"CurveAddress","curvePercentage":30,"decimals":6,"deployer":"DeployerAddress","lastUpdated":1723727796824,"liquidity":{"quote":45.5,"usd":6542.25},"lpBurn":100,"market":"pumpfun","marketCap":{"quote":23400,"usd":3361560},"poolId":"PoolAddress","price":{"quote":0.0000234,"usd":0.00336156},"quoteToken":"So11111111111111111111111111111111111111112","security":{"freezeAuthority":null,"mintAuthority":null},"tokenAddress":"TokenMintAddress","tokenSupply":1000000000,"txns":{"buys":67,"sells":23,"total":90,"volume":8500,"volume24h":8500}}],"risk":{"dev":{"amount":0,"percentage":0},"fresh":{"count":0,"totalBalance":0,"totalInitialBalance":0,"totalInitialPercentage":0,"totalPercentage":0,"wallets":[]},"insiders":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"risks":[],"rugged":false,"score":0,"snipers":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"top10":0},"token":{"createdOn":"https://pump.fun","creation":{"created_time":1723727770,"created_tx":"TxSignature","creator":"DeployerAddress"},"decimals":6,"hasFileMetaData":true,"mint":"TokenMintAddress","name":"Example Curve Token","symbol":"CURVE","uri":"https://ipfs.io/ipfs/..."}},"room":"pumpfun:curve:30","type":"message"}
 type CurveMessagePayload struct {
 	Type string `json:"type"`
 	// Curve room ({market}:curve:{percentage})
@@ -7918,13 +8013,14 @@ func (v InsiderJoinedPayload) Validate() error {
 	return nil
 }
 
-// Examples: {"data":{"amount":"5000000000","percentage":0.75,"previousAmount":4000000,"previousPercentage":0.6,"tokenAmount":5000000,"totalInsiderPercentage":12.5,"totalSniperPercentage":5.25,"wallet":"WalletAddressHere"},"room":"insider:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","type":"message"}
+// Examples: {"data":{"amount":30000000000000,"link":"creatorFunded","percentage":3,"previousAmount":0,"previousPercentage":0,"tokenAmount":30000000,"totalInsiderPercentage":18.24,"totalSniperPercentage":5.25,"via":"FbMxP3GVq8TQ36nbYgx4NP9iygMpwAwFWJwW81ioCiSF","wallet":"4LV1AGBhB4or8r8dtpuoucttxpdo9UcKyHkSDEdjnC3d"},"room":"insider:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","type":"message"}, {"data":{"amount":"5000000000000","percentage":0.5,"previousAmount":4000000,"previousPercentage":0.4,"tokenAmount":5000000,"totalInsiderPercentage":12.5,"totalSniperPercentage":5.25,"wallet":"8sVTrS9sLF1f7TW1UBhpkpZ4oU1RgvWjUmuHcbpPP1iA"},"room":"insider:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","type":"message"}
 type InsiderMessagePayload struct {
 	Type string `json:"type"`
 	// Insider room (insider:{tokenAddress})
 	//
 	// Default: "insider:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
-	Room string           `json:"room"`
+	Room string `json:"room"`
+	// A message for each newly found insider (`previousAmount` 0) and for each balance change of a known insider. Insiders are wallets linked to the creator by funding, transfers or fee payments.
 	Data *InsiderActivity `json:"data,omitempty"`
 }
 
@@ -7987,23 +8083,41 @@ func (v InsiderMessagePayload) Validate() error {
 	return nil
 }
 
+// A message for each newly found insider (`previousAmount` 0) and for each balance change of a known insider. Insiders are wallets linked to the creator by funding, transfers or fee payments.
 type InsiderActivity struct {
-	Wallet                 *string                `json:"wallet,omitempty"`
-	Amount                 *string                `json:"amount,omitempty"`
-	TokenAmount            *int64                 `json:"tokenAmount,omitempty"`
-	Percentage             *float64               `json:"percentage,omitempty"`
-	PreviousAmount         *int64                 `json:"previousAmount,omitempty"`
-	PreviousPercentage     *float64               `json:"previousPercentage,omitempty"`
-	TotalSniperPercentage  *float64               `json:"totalSniperPercentage,omitempty"`
-	TotalInsiderPercentage *float64               `json:"totalInsiderPercentage,omitempty"`
-	Action                 *InsiderActivityAction `json:"action,omitempty"`
-	Timestamp              *int64                 `json:"timestamp,omitempty"`
+	// Insider wallet address
+	Wallet string `json:"wallet"`
+	// Amount held now, in raw units (a string on balance changes, a number when the insider is first found)
+	//
+	// Not enforced by the generated code: type string or number (kept as raw JSON).
+	Amount json.RawMessage `json:"amount"`
+	// Amount held now, in token units
+	TokenAmount float64 `json:"tokenAmount"`
+	// Percent of the supply this wallet holds now
+	Percentage float64 `json:"percentage"`
+	// Amount held before, in token units (0 when the insider is first found)
+	PreviousAmount float64 `json:"previousAmount"`
+	// Percent of the supply held before
+	PreviousPercentage float64 `json:"previousPercentage"`
+	// Percent of the supply all snipers hold
+	TotalSniperPercentage float64 `json:"totalSniperPercentage"`
+	// Percent of the supply all insiders hold
+	TotalInsiderPercentage float64 `json:"totalInsiderPercentage"`
+	// How the wallet is linked to the creator. Sent when the insider is first found, not on balance changes. See [Get Token Insiders](/data-api/tokens/get-token-insiders) for each value.
+	Link *InsiderActivityLink `json:"link,omitempty"`
+	// The wallet the link goes through, such as the creator, a shared funder or a batch funder. Sent with `link`.
+	Via *string `json:"via,omitempty"`
 }
 
 // UnmarshalJSON decodes InsiderActivity strictly. Required properties must be
 // present and the decoded value must pass Validate.
 func (v *InsiderActivity) UnmarshalJSON(data []byte) error {
-	if _, err := asyncapirt.DecodeObject(data, "InsiderActivity"); err != nil {
+	members, err := asyncapirt.DecodeObject(data, "InsiderActivity")
+	if err != nil {
+		return err
+	}
+
+	if err := asyncapirt.RequireKeys("InsiderActivity", members, "wallet", "amount", "tokenAmount", "percentage", "previousAmount", "previousPercentage", "totalSniperPercentage", "totalInsiderPercentage"); err != nil {
 		return err
 	}
 
@@ -8021,31 +8135,40 @@ func (v *InsiderActivity) UnmarshalJSON(data []byte) error {
 
 // Validate checks the constraints the schema declares for InsiderActivity.
 func (v InsiderActivity) Validate() error {
-	if v.Action != nil {
-		if err := (*v.Action).Validate(); err != nil {
-			return ctxerrors.Wrap(err, "action")
+	if v.Link != nil {
+		if err := (*v.Link).Validate(); err != nil {
+			return ctxerrors.Wrap(err, "link")
 		}
 	}
 
 	return nil
 }
 
-type InsiderActivityAction string
+// How the wallet is linked to the creator. Sent when the insider is first found, not on balance changes. See [Get Token Insiders](/data-api/tokens/get-token-insiders) for each value.
+type InsiderActivityLink string
 
-// Values of InsiderActivityAction.
+// Values of InsiderActivityLink.
 const (
-	InsiderActivityActionBuy  InsiderActivityAction = "buy"
-	InsiderActivityActionSell InsiderActivityAction = "sell"
+	InsiderActivityLinkCreatorFunded       InsiderActivityLink = "creatorFunded"
+	InsiderActivityLinkFundedCreator       InsiderActivityLink = "fundedCreator"
+	InsiderActivityLinkSharedFunder        InsiderActivityLink = "sharedFunder"
+	InsiderActivityLinkCreatorSent         InsiderActivityLink = "creatorSent"
+	InsiderActivityLinkBatch               InsiderActivityLink = "batch"
+	InsiderActivityLinkCluster             InsiderActivityLink = "cluster"
+	InsiderActivityLinkCreatorPaid         InsiderActivityLink = "creatorPaid"
+	InsiderActivityLinkInsiderPaid         InsiderActivityLink = "insiderPaid"
+	InsiderActivityLinkReceivedFromCreator InsiderActivityLink = "receivedFromCreator"
+	InsiderActivityLinkReceivedFromInsider InsiderActivityLink = "receivedFromInsider"
 )
 
 // Validate reports whether v is one of the values the schema lists.
-func (v InsiderActivityAction) Validate() error {
+func (v InsiderActivityLink) Validate() error {
 	switch v {
-	case InsiderActivityActionBuy, InsiderActivityActionSell:
+	case InsiderActivityLinkCreatorFunded, InsiderActivityLinkFundedCreator, InsiderActivityLinkSharedFunder, InsiderActivityLinkCreatorSent, InsiderActivityLinkBatch, InsiderActivityLinkCluster, InsiderActivityLinkCreatorPaid, InsiderActivityLinkInsiderPaid, InsiderActivityLinkReceivedFromCreator, InsiderActivityLinkReceivedFromInsider:
 		return nil
 	}
 
-	return asyncapirt.Invalid("InsiderActivityAction", fmt.Sprintf("unknown value %v", v))
+	return asyncapirt.Invalid("InsiderActivityLink", fmt.Sprintf("unknown value %v", v))
 }
 
 // Examples: {"room":"insider:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","type":"leave"}
@@ -11238,6 +11361,319 @@ func (v LeaveBundlerPayload) MarshalJSON() ([]byte, error) {
 // Validate checks the constraints the schema declares for LeaveBundlerPayload.
 func (v LeaveBundlerPayload) Validate() error {
 	if err := asyncapirt.CheckPattern("room", string(v.Room), "^bundlers:[A-Za-z0-9]{32,44}$"); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// Examples: {"room":"fresh:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","type":"join"}
+type JoinFreshPayload struct {
+	// Default: "join"
+	Type string `json:"type"`
+	// Fresh wallets room (fresh:{tokenAddress})
+	//
+	// Default: "fresh:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
+	Room string `json:"room"`
+}
+
+// UnmarshalJSON decodes JoinFreshPayload strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *JoinFreshPayload) UnmarshalJSON(data []byte) error {
+	members, err := asyncapirt.DecodeObject(data, "JoinFreshPayload")
+	if err != nil {
+		return err
+	}
+
+	if err := asyncapirt.RequireKeys("JoinFreshPayload", members, "type", "room"); err != nil {
+		return err
+	}
+
+	type plain JoinFreshPayload
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("JoinFreshPayload", err)
+	}
+
+	*v = JoinFreshPayload(decoded)
+
+	if _, ok := members["type"]; ok {
+		if err := asyncapirt.CheckConst("JoinFreshPayload.type", v.Type, "join"); err != nil {
+			return err
+		}
+	}
+
+	return v.Validate()
+}
+
+// MarshalJSON encodes JoinFreshPayload with its const properties filled in.
+func (v JoinFreshPayload) MarshalJSON() ([]byte, error) {
+	type plain JoinFreshPayload
+
+	encoded := plain(v)
+	encoded.Type = "join"
+
+	data, err := json.Marshal(encoded)
+	if err != nil {
+		return nil, ctxerrors.Wrapf(commerr.ErrInvalidValue, "JoinFreshPayload: %v", err)
+	}
+
+	return data, nil
+}
+
+// Validate checks the constraints the schema declares for JoinFreshPayload.
+func (v JoinFreshPayload) Validate() error {
+	if err := asyncapirt.CheckPattern("room", string(v.Room), "^fresh:[A-Za-z0-9]{32,44}$"); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// Examples: {"room":"fresh:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","type":"joined"}
+type FreshJoinedPayload struct {
+	Type string `json:"type"`
+	// Fresh wallets room (fresh:{tokenAddress})
+	//
+	// Default: "fresh:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
+	Room string `json:"room"`
+}
+
+// UnmarshalJSON decodes FreshJoinedPayload strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *FreshJoinedPayload) UnmarshalJSON(data []byte) error {
+	members, err := asyncapirt.DecodeObject(data, "FreshJoinedPayload")
+	if err != nil {
+		return err
+	}
+
+	if err := asyncapirt.RequireKeys("FreshJoinedPayload", members, "type", "room"); err != nil {
+		return err
+	}
+
+	type plain FreshJoinedPayload
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("FreshJoinedPayload", err)
+	}
+
+	*v = FreshJoinedPayload(decoded)
+
+	if _, ok := members["type"]; ok {
+		if err := asyncapirt.CheckConst("FreshJoinedPayload.type", v.Type, "joined"); err != nil {
+			return err
+		}
+	}
+
+	return v.Validate()
+}
+
+// MarshalJSON encodes FreshJoinedPayload with its const properties filled in.
+func (v FreshJoinedPayload) MarshalJSON() ([]byte, error) {
+	type plain FreshJoinedPayload
+
+	encoded := plain(v)
+	encoded.Type = "joined"
+
+	data, err := json.Marshal(encoded)
+	if err != nil {
+		return nil, ctxerrors.Wrapf(commerr.ErrInvalidValue, "FreshJoinedPayload: %v", err)
+	}
+
+	return data, nil
+}
+
+// Validate checks the constraints the schema declares for FreshJoinedPayload.
+func (v FreshJoinedPayload) Validate() error {
+	if err := asyncapirt.CheckPattern("room", string(v.Room), "^fresh:[A-Za-z0-9]{32,44}$"); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// Examples: {"data":{"amount":"900000000000","boughtAmount":1200000,"boughtPercentage":0.12,"percentage":0.09,"previousAmount":1200000,"previousPercentage":0.12,"tokenAmount":900000,"totalFreshPercentage":4.125,"wallet":"4LV1AGBhB4or8r8dtpuoucttxpdo9UcKyHkSDEdjnC3d"},"room":"fresh:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","type":"message"}
+type FreshMessagePayload struct {
+	Type string `json:"type"`
+	// Fresh wallets room (fresh:{tokenAddress})
+	//
+	// Default: "fresh:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
+	Room string `json:"room"`
+	// A balance change of a fresh wallet: a wallet that was at most 24 hours old when it first got the token.
+	Data *FreshActivity `json:"data,omitempty"`
+}
+
+// UnmarshalJSON decodes FreshMessagePayload strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *FreshMessagePayload) UnmarshalJSON(data []byte) error {
+	members, err := asyncapirt.DecodeObject(data, "FreshMessagePayload")
+	if err != nil {
+		return err
+	}
+
+	if err := asyncapirt.RequireKeys("FreshMessagePayload", members, "type", "room"); err != nil {
+		return err
+	}
+
+	type plain FreshMessagePayload
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("FreshMessagePayload", err)
+	}
+
+	*v = FreshMessagePayload(decoded)
+
+	if _, ok := members["type"]; ok {
+		if err := asyncapirt.CheckConst("FreshMessagePayload.type", v.Type, "message"); err != nil {
+			return err
+		}
+	}
+
+	return v.Validate()
+}
+
+// MarshalJSON encodes FreshMessagePayload with its const properties filled in.
+func (v FreshMessagePayload) MarshalJSON() ([]byte, error) {
+	type plain FreshMessagePayload
+
+	encoded := plain(v)
+	encoded.Type = "message"
+
+	data, err := json.Marshal(encoded)
+	if err != nil {
+		return nil, ctxerrors.Wrapf(commerr.ErrInvalidValue, "FreshMessagePayload: %v", err)
+	}
+
+	return data, nil
+}
+
+// Validate checks the constraints the schema declares for FreshMessagePayload.
+func (v FreshMessagePayload) Validate() error {
+	if err := asyncapirt.CheckPattern("room", string(v.Room), "^fresh:[A-Za-z0-9]{32,44}$"); err != nil {
+		return err
+	}
+	if v.Data != nil {
+		if err := (*v.Data).Validate(); err != nil {
+			return ctxerrors.Wrap(err, "data")
+		}
+	}
+
+	return nil
+}
+
+// A balance change of a fresh wallet: a wallet that was at most 24 hours old when it first got the token.
+type FreshActivity struct {
+	// Fresh wallet address
+	Wallet string `json:"wallet"`
+	// Amount held now, in raw units
+	Amount string `json:"amount"`
+	// Amount held now, in token units
+	TokenAmount float64 `json:"tokenAmount"`
+	// Percent of the supply this wallet holds now
+	Percentage float64 `json:"percentage"`
+	// Tokens the wallet got first, by a buy or a transfer, in token units (`initialBalance` on Get Token Fresh Wallets)
+	BoughtAmount float64 `json:"boughtAmount"`
+	// That first amount as a percent of the supply
+	BoughtPercentage float64 `json:"boughtPercentage"`
+	// Amount held before this change, in token units
+	PreviousAmount float64 `json:"previousAmount"`
+	// Percent of the supply held before this change
+	PreviousPercentage float64 `json:"previousPercentage"`
+	// Percent of the supply all fresh wallets of the token hold now
+	TotalFreshPercentage float64 `json:"totalFreshPercentage"`
+}
+
+// UnmarshalJSON decodes FreshActivity strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *FreshActivity) UnmarshalJSON(data []byte) error {
+	members, err := asyncapirt.DecodeObject(data, "FreshActivity")
+	if err != nil {
+		return err
+	}
+
+	if err := asyncapirt.RequireKeys("FreshActivity", members, "wallet", "amount", "tokenAmount", "percentage", "boughtAmount", "boughtPercentage", "previousAmount", "previousPercentage", "totalFreshPercentage"); err != nil {
+		return err
+	}
+
+	type plain FreshActivity
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("FreshActivity", err)
+	}
+
+	*v = FreshActivity(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for FreshActivity.
+func (v FreshActivity) Validate() error {
+
+	return nil
+}
+
+// Examples: {"room":"fresh:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","type":"leave"}
+type LeaveFreshPayload struct {
+	// Default: "leave"
+	Type string `json:"type"`
+	// Fresh wallets room (fresh:{tokenAddress})
+	//
+	// Default: "fresh:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
+	Room string `json:"room"`
+}
+
+// UnmarshalJSON decodes LeaveFreshPayload strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *LeaveFreshPayload) UnmarshalJSON(data []byte) error {
+	members, err := asyncapirt.DecodeObject(data, "LeaveFreshPayload")
+	if err != nil {
+		return err
+	}
+
+	if err := asyncapirt.RequireKeys("LeaveFreshPayload", members, "type", "room"); err != nil {
+		return err
+	}
+
+	type plain LeaveFreshPayload
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("LeaveFreshPayload", err)
+	}
+
+	*v = LeaveFreshPayload(decoded)
+
+	if _, ok := members["type"]; ok {
+		if err := asyncapirt.CheckConst("LeaveFreshPayload.type", v.Type, "leave"); err != nil {
+			return err
+		}
+	}
+
+	return v.Validate()
+}
+
+// MarshalJSON encodes LeaveFreshPayload with its const properties filled in.
+func (v LeaveFreshPayload) MarshalJSON() ([]byte, error) {
+	type plain LeaveFreshPayload
+
+	encoded := plain(v)
+	encoded.Type = "leave"
+
+	data, err := json.Marshal(encoded)
+	if err != nil {
+		return nil, ctxerrors.Wrapf(commerr.ErrInvalidValue, "LeaveFreshPayload: %v", err)
+	}
+
+	return data, nil
+}
+
+// Validate checks the constraints the schema declares for LeaveFreshPayload.
+func (v LeaveFreshPayload) Validate() error {
+	if err := asyncapirt.CheckPattern("room", string(v.Room), "^fresh:[A-Za-z0-9]{32,44}$"); err != nil {
 		return err
 	}
 
@@ -16603,6 +17039,18 @@ const (
 	// Unsubscribe from bundler tracking
 	// Payload: LeaveBundlerPayload.
 	MessageLeaveBundler = "leaveBundler"
+	// Subscribe to fresh wallet activity
+	// Payload: JoinFreshPayload.
+	MessageJoinFresh = "joinFresh"
+	// Fresh wallets subscription confirmed
+	// Payload: FreshJoinedPayload.
+	MessageFreshJoined = "freshJoined"
+	// Fresh wallet balance change
+	// Payload: FreshMessagePayload.
+	MessageFreshMessage = "freshMessage"
+	// Unsubscribe from fresh wallets
+	// Payload: LeaveFreshPayload.
+	MessageLeaveFresh = "leaveFresh"
 	// Subscribe, all events (`dca:jupiter`)
 	// Payload: JoindcaJupiterPayload.
 	MessageJoindcaJupiter = "joindcaJupiter"
@@ -17152,6 +17600,20 @@ var receivedMessages = []asyncapirt.Candidate{
 		},
 		Decode: func(data []byte) (any, error) {
 			var payload BundlerMessagePayload
+			if err := asyncapirt.UnmarshalStrict(data, &payload); err != nil {
+				return nil, err
+			}
+
+			return payload, nil
+		},
+	},
+	{
+		Name: MessageFreshMessage,
+		Matchers: []asyncapirt.Matcher{
+			{Pointer: "/type", Value: "\"message\""},
+		},
+		Decode: func(data []byte) (any, error) {
+			var payload FreshMessagePayload
 			if err := asyncapirt.UnmarshalStrict(data, &payload); err != nil {
 				return nil, err
 			}
@@ -17801,6 +18263,20 @@ var receivedMessages = []asyncapirt.Candidate{
 		},
 	},
 	{
+		Name: MessageFreshJoined,
+		Matchers: []asyncapirt.Matcher{
+			{Pointer: "/type", Value: "\"joined\""},
+		},
+		Decode: func(data []byte) (any, error) {
+			var payload FreshJoinedPayload
+			if err := asyncapirt.UnmarshalStrict(data, &payload); err != nil {
+				return nil, err
+			}
+
+			return payload, nil
+		},
+	},
+	{
 		Name: MessageDcaJupiterJoined,
 		Matchers: []asyncapirt.Matcher{
 			{Pointer: "/type", Value: "\"joined\""},
@@ -18077,6 +18553,9 @@ type Handler interface {
 	// Bundler activity notification
 	// Payload: BundlerMessagePayload.
 	HandleBundlerMessage(ctx context.Context, payload BundlerMessagePayload) error
+	// Fresh wallet balance change
+	// Payload: FreshMessagePayload.
+	HandleFreshMessage(ctx context.Context, payload FreshMessagePayload) error
 	// New token/pool notification
 	// Payload: LatestMessagePayload.
 	HandleLatestMessage(ctx context.Context, payload LatestMessagePayload) error
@@ -18212,6 +18691,9 @@ type Handler interface {
 	// Bundler tracking subscription confirmed
 	// Payload: BundlerJoinedPayload.
 	HandleBundlerJoined(ctx context.Context, payload BundlerJoinedPayload) error
+	// Fresh wallets subscription confirmed
+	// Payload: FreshJoinedPayload.
+	HandleFreshJoined(ctx context.Context, payload FreshJoinedPayload) error
 	// Subscription confirmed
 	// Payload: DcaJupiterJoinedPayload.
 	HandleDcaJupiterJoined(ctx context.Context, payload DcaJupiterJoinedPayload) error
@@ -18394,6 +18876,11 @@ func (UnimplementedHandler) HandleFeesMessage(context.Context, FeesMessagePayloa
 
 // HandleBundlerMessage ignores the message.
 func (UnimplementedHandler) HandleBundlerMessage(context.Context, BundlerMessagePayload) error {
+	return nil
+}
+
+// HandleFreshMessage ignores the message.
+func (UnimplementedHandler) HandleFreshMessage(context.Context, FreshMessagePayload) error {
 	return nil
 }
 
@@ -18619,6 +19106,11 @@ func (UnimplementedHandler) HandleFeesJoined(context.Context, FeesJoinedPayload)
 
 // HandleBundlerJoined ignores the message.
 func (UnimplementedHandler) HandleBundlerJoined(context.Context, BundlerJoinedPayload) error {
+	return nil
+}
+
+// HandleFreshJoined ignores the message.
+func (UnimplementedHandler) HandleFreshJoined(context.Context, FreshJoinedPayload) error {
 	return nil
 }
 
@@ -19001,6 +19493,17 @@ func Dispatch(ctx context.Context, handler Handler, message ReceivedMessage) err
 		}
 
 		if err := handler.HandleBundlerMessage(ctx, payload); err != nil {
+			return ctxerrors.Wrapf(err, "handle %s", message.Name)
+		}
+
+		return nil
+	case MessageFreshMessage:
+		payload, ok := message.Payload.(FreshMessagePayload)
+		if !ok {
+			return ctxerrors.Wrapf(commerr.ErrInvalidValue, "%s payload is %T", message.Name, message.Payload)
+		}
+
+		if err := handler.HandleFreshMessage(ctx, payload); err != nil {
 			return ctxerrors.Wrapf(err, "handle %s", message.Name)
 		}
 
@@ -19496,6 +19999,17 @@ func Dispatch(ctx context.Context, handler Handler, message ReceivedMessage) err
 		}
 
 		if err := handler.HandleBundlerJoined(ctx, payload); err != nil {
+			return ctxerrors.Wrapf(err, "handle %s", message.Name)
+		}
+
+		return nil
+	case MessageFreshJoined:
+		payload, ok := message.Payload.(FreshJoinedPayload)
+		if !ok {
+			return ctxerrors.Wrapf(commerr.ErrInvalidValue, "%s payload is %T", message.Name, message.Payload)
+		}
+
+		if err := handler.HandleFreshJoined(ctx, payload); err != nil {
 			return ctxerrors.Wrapf(err, "handle %s", message.Name)
 		}
 
@@ -20231,6 +20745,26 @@ func (c *Client) SubscribeToBundler(ctx context.Context, payload JoinBundlerPayl
 func (c *Client) UnsubscribeFromBundler(ctx context.Context, payload LeaveBundlerPayload) error {
 	if err := asyncapirt.Send(ctx, c.transport, payload); err != nil {
 		return ctxerrors.Wrapf(err, "send %s", MessageLeaveBundler)
+	}
+
+	return nil
+}
+
+// SubscribeToFresh validates payload and sends it as a MessageJoinFresh message.
+// Subscribe to fresh wallets
+func (c *Client) SubscribeToFresh(ctx context.Context, payload JoinFreshPayload) error {
+	if err := asyncapirt.Send(ctx, c.transport, payload); err != nil {
+		return ctxerrors.Wrapf(err, "send %s", MessageJoinFresh)
+	}
+
+	return nil
+}
+
+// UnsubscribeFromFresh validates payload and sends it as a MessageLeaveFresh message.
+// Unsubscribe from fresh wallets
+func (c *Client) UnsubscribeFromFresh(ctx context.Context, payload LeaveFreshPayload) error {
+	if err := asyncapirt.Send(ctx, c.transport, payload); err != nil {
+		return ctxerrors.Wrapf(err, "send %s", MessageLeaveFresh)
 	}
 
 	return nil

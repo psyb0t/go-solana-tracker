@@ -85,6 +85,48 @@ func (e AccountTransfersResponseEnrichmentStatus) Valid() bool {
 	}
 }
 
+// Defines values for InsiderLink.
+const (
+	InsiderLinkBatch               InsiderLink = "batch"
+	InsiderLinkCluster             InsiderLink = "cluster"
+	InsiderLinkCreatorFunded       InsiderLink = "creatorFunded"
+	InsiderLinkCreatorPaid         InsiderLink = "creatorPaid"
+	InsiderLinkCreatorSent         InsiderLink = "creatorSent"
+	InsiderLinkFundedCreator       InsiderLink = "fundedCreator"
+	InsiderLinkInsiderPaid         InsiderLink = "insiderPaid"
+	InsiderLinkReceivedFromCreator InsiderLink = "receivedFromCreator"
+	InsiderLinkReceivedFromInsider InsiderLink = "receivedFromInsider"
+	InsiderLinkSharedFunder        InsiderLink = "sharedFunder"
+)
+
+// Valid indicates whether the value is a known member of the InsiderLink enum.
+func (e InsiderLink) Valid() bool {
+	switch e {
+	case InsiderLinkBatch:
+		return true
+	case InsiderLinkCluster:
+		return true
+	case InsiderLinkCreatorFunded:
+		return true
+	case InsiderLinkCreatorPaid:
+		return true
+	case InsiderLinkCreatorSent:
+		return true
+	case InsiderLinkFundedCreator:
+		return true
+	case InsiderLinkInsiderPaid:
+		return true
+	case InsiderLinkReceivedFromCreator:
+		return true
+	case InsiderLinkReceivedFromInsider:
+		return true
+	case InsiderLinkSharedFunder:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LiquidityEventAmountBasis.
 const (
 	LiquidityEventAmountBasisPrincipal LiquidityEventAmountBasis = "principal"
@@ -115,6 +157,24 @@ func (e LiquidityEventType) Valid() bool {
 	case LiquidityEventTypeAddLiquidity:
 		return true
 	case LiquidityEventTypeRemoveLiquidity:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RiskRisksLevel.
+const (
+	RiskRisksLevelDanger  RiskRisksLevel = "danger"
+	RiskRisksLevelWarning RiskRisksLevel = "warning"
+)
+
+// Valid indicates whether the value is a known member of the RiskRisksLevel enum.
+func (e RiskRisksLevel) Valid() bool {
+	switch e {
+	case RiskRisksLevelDanger:
+		return true
+	case RiskRisksLevelWarning:
 		return true
 	default:
 		return false
@@ -1501,6 +1561,62 @@ type FirstBuyerResponse struct {
 	Wallet              *string  `json:"wallet,omitempty"`
 }
 
+// FreshChartResponse defines model for FreshChartResponse.
+type FreshChartResponse struct {
+	Fresh *[]struct {
+		// Percentage Percent of the supply fresh wallets held
+		Percentage *float64 `json:"percentage,omitempty"`
+
+		// Time Unix seconds
+		Time *int `json:"time,omitempty"`
+	} `json:"fresh,omitempty"`
+}
+
+// FreshWallet defines model for FreshWallet.
+type FreshWallet struct {
+	// Balance Tokens the wallet holds now (UI amount)
+	Balance float64 `json:"balance"`
+
+	// BuyTime When the wallet first got the token, by a buy or a transfer, Unix milliseconds
+	BuyTime int `json:"buyTime"`
+
+	// CreatedAt When the wallet was created (its first funding), Unix milliseconds; null when the wallet's first funding time isn't known
+	CreatedAt *int `json:"createdAt"`
+
+	// InitialBalance Tokens the wallet got first (UI amount)
+	InitialBalance float64 `json:"initialBalance"`
+
+	// InitialPercentage That first amount as a percent of the supply
+	InitialPercentage float64 `json:"initialPercentage"`
+
+	// Percentage Percent of the supply the wallet holds now
+	Percentage float64 `json:"percentage"`
+
+	// Wallet Wallet public key
+	Wallet string `json:"wallet"`
+}
+
+// FreshWalletsResponse defines model for FreshWalletsResponse.
+type FreshWalletsResponse struct {
+	// Balance Tokens fresh wallets hold now
+	Balance float64 `json:"balance"`
+
+	// InitialBalance Tokens all fresh wallets got first
+	InitialBalance float64 `json:"initialBalance"`
+
+	// InitialPercentage That first amount as a percent of the supply
+	InitialPercentage float64 `json:"initialPercentage"`
+
+	// Percentage Percent of the supply fresh wallets hold now
+	Percentage float64 `json:"percentage"`
+
+	// Total Number of fresh wallets ever found, including ones beyond the 500 returned
+	Total int `json:"total"`
+
+	// Wallets Up to 500 fresh wallets, the ones holding the most first
+	Wallets []FreshWallet `json:"wallets"`
+}
+
 // HolderAccount defines model for HolderAccount.
 type HolderAccount struct {
 	// Age Present when `age` is requested: when the holder received its first incoming transfer (its first funding), and who sent it. The same object as `age` in the Wallet V2 overview. Null when unknown or when the lookup did not finish in time; the holders are still returned.
@@ -1589,12 +1705,51 @@ type HoldersResponse struct {
 	Total  *int      `json:"total,omitempty"`
 }
 
+// InsiderLink How the wallet is linked to the creator. `creatorFunded`: the creator funded the wallet, directly or through other wallets. `fundedCreator`: the wallet funded the creator, directly or through other wallets. `sharedFunder`: one private wallet funded both. `creatorSent`: the creator sent it SOL at or before its first buy, around launch. `batch`: one of a batch of wallets funded with the same amount, tied to the creator. `cluster`: one of a batch of same-amount wallets from a private funder, with no tie to the creator, that trade little else. `creatorPaid`: the creator paid the fee of its buy. `insiderPaid`: another insider paid the fee of its buy. `receivedFromCreator` and `receivedFromInsider`: never bought, got the token by a transfer from the creator or an insider.
+type InsiderLink string
+
+// InsiderWallet defines model for InsiderWallet.
+type InsiderWallet struct {
+	// Balance Token balance held by this wallet now (UI amount)
+	Balance float64 `json:"balance"`
+
+	// Link How the wallet is linked to the creator. `creatorFunded`: the creator funded the wallet, directly or through other wallets. `fundedCreator`: the wallet funded the creator, directly or through other wallets. `sharedFunder`: one private wallet funded both. `creatorSent`: the creator sent it SOL at or before its first buy, around launch. `batch`: one of a batch of wallets funded with the same amount, tied to the creator. `cluster`: one of a batch of same-amount wallets from a private funder, with no tie to the creator, that trade little else. `creatorPaid`: the creator paid the fee of its buy. `insiderPaid`: another insider paid the fee of its buy. `receivedFromCreator` and `receivedFromInsider`: never bought, got the token by a transfer from the creator or an insider.
+	Link *InsiderLink `json:"link,omitempty"`
+
+	// Percentage Percent of supply held by this wallet now
+	Percentage float64 `json:"percentage"`
+
+	// Via The wallet the link goes through: the creator for `creatorFunded`, `creatorSent`, `creatorPaid` and `receivedFromCreator`; the wallet itself for `fundedCreator`; the shared funder for `sharedFunder`; the batch funder for `batch` and `cluster`; the other insider for `insiderPaid` and `receivedFromInsider`.
+	Via *string `json:"via,omitempty"`
+
+	// Wallet Wallet public key
+	Wallet string `json:"wallet"`
+}
+
 // InsidersChartResponse defines model for InsidersChartResponse.
 type InsidersChartResponse struct {
 	Insiders *[]struct {
 		Percentage *float64 `json:"percentage,omitempty"`
 		Time       *int     `json:"time,omitempty"`
 	} `json:"insiders,omitempty"`
+}
+
+// InsidersResponse defines model for InsidersResponse.
+type InsidersResponse struct {
+	// Balance Tokens all insiders hold now
+	Balance float64 `json:"balance"`
+
+	// Linked `true` when the list was found by funding links to the creator. `false` for a list from before December 11, 2026, made by the old rule (holders that never traded); those wallets carry no `link` or `via`.
+	Linked bool `json:"linked"`
+
+	// Percentage Percent of the supply all insiders hold now
+	Percentage float64 `json:"percentage"`
+
+	// Total Number of insiders found
+	Total int `json:"total"`
+
+	// Wallets Every insider, most of the supply first
+	Wallets []InsiderWallet `json:"wallets"`
 }
 
 // LiquidityEvent defines model for LiquidityEvent.
@@ -1922,27 +2077,54 @@ type Risk struct {
 		Amount     *float64 `json:"amount,omitempty"`
 		Percentage *float64 `json:"percentage,omitempty"`
 	} `json:"dev,omitempty"`
-	Fees     *map[string]float64 `json:"fees,omitempty"`
-	Insiders *struct {
-		Count           *int     `json:"count,omitempty"`
-		TotalBalance    *float64 `json:"totalBalance,omitempty"`
+	Fees *map[string]float64 `json:"fees,omitempty"`
+
+	// Fresh Wallets that were at most 24 hours old when they first got the token. `count` and the totals cover every fresh wallet; `wallets` lists up to 30 that hold the most; it can be empty when a token has several hundred fresh wallets. For the full list, call [Get Token Fresh Wallets](/data-api/tokens/get-token-fresh-wallets).
+	Fresh *struct {
+		// Count Number of fresh wallets
+		Count *int `json:"count,omitempty"`
+
+		// TotalBalance Tokens fresh wallets hold now
+		TotalBalance *float64 `json:"totalBalance,omitempty"`
+
+		// TotalInitialBalance Tokens fresh wallets got first
+		TotalInitialBalance *float64 `json:"totalInitialBalance,omitempty"`
+
+		// TotalInitialPercentage That first amount as a percent of the supply
+		TotalInitialPercentage *float64 `json:"totalInitialPercentage,omitempty"`
+
+		// TotalPercentage Percent of the supply fresh wallets hold now
 		TotalPercentage *float64 `json:"totalPercentage,omitempty"`
-		Wallets         *[]struct {
-			// Balance Token balance held by this wallet (UI amount)
-			Balance float64 `json:"balance"`
 
-			// Percentage Percent of supply held by this wallet
-			Percentage float64 `json:"percentage"`
+		// Wallets Up to 30 fresh wallets, the ones holding the most first
+		Wallets *[]FreshWallet `json:"wallets,omitempty"`
+	} `json:"fresh,omitempty"`
 
-			// Wallet Wallet public key
-			Wallet string `json:"wallet"`
-		} `json:"wallets,omitempty"`
+	// Insiders Wallets linked to the creator by funding, transfers or fee payments. `count` and the totals cover every insider; `wallets` lists the 30 that hold the most. For the full list, call [Get Token Insiders](/data-api/tokens/get-token-insiders).
+	Insiders *struct {
+		// Count Number of insiders
+		Count *int `json:"count,omitempty"`
+
+		// TotalBalance Tokens insiders hold now
+		TotalBalance *float64 `json:"totalBalance,omitempty"`
+
+		// TotalPercentage Percent of the supply insiders hold now
+		TotalPercentage *float64 `json:"totalPercentage,omitempty"`
+
+		// Wallets The 30 insiders holding the most
+		Wallets *[]InsiderWallet `json:"wallets,omitempty"`
 	} `json:"insiders,omitempty"`
-	JupiterVerified *bool     `json:"jupiterVerified,omitempty"`
-	Risks           *[]string `json:"risks,omitempty"`
-	Rugged          *bool     `json:"rugged,omitempty"`
-	Score           *int      `json:"score,omitempty"`
-	Snipers         *struct {
+	JupiterVerified *bool `json:"jupiterVerified,omitempty"`
+	Risks           *[]struct {
+		Description *string           `json:"description,omitempty"`
+		Level       *RiskRisksLevel   `json:"level,omitempty"`
+		Name        *string           `json:"name,omitempty"`
+		Score       *int              `json:"score,omitempty"`
+		Value       *Risk_Risks_Value `json:"value,omitempty"`
+	} `json:"risks,omitempty"`
+	Rugged  *bool `json:"rugged,omitempty"`
+	Score   *int  `json:"score,omitempty"`
+	Snipers *struct {
 		Count           *int     `json:"count,omitempty"`
 		TotalBalance    *float64 `json:"totalBalance,omitempty"`
 		TotalPercentage *float64 `json:"totalPercentage,omitempty"`
@@ -1958,6 +2140,20 @@ type Risk struct {
 		} `json:"wallets,omitempty"`
 	} `json:"snipers,omitempty"`
 	Top10 *float64 `json:"top10,omitempty"`
+}
+
+// RiskRisksLevel defines model for Risk.Risks.Level.
+type RiskRisksLevel string
+
+// RiskRisksValue0 defines model for Risk.Risks.Value.0.
+type RiskRisksValue0 = string
+
+// RiskRisksValue1 defines model for Risk.Risks.Value.1.
+type RiskRisksValue1 = float64
+
+// Risk_Risks_Value defines model for Risk.Risks.Value.
+type Risk_Risks_Value struct {
+	union json.RawMessage
 }
 
 // SearchResponse defines model for SearchResponse.
@@ -1997,16 +2193,36 @@ type SearchToken struct {
 		TotalTrading *float64 `json:"totalTrading,omitempty"`
 	} `json:"fees,omitempty"`
 	FreezeAuthority *string `json:"freezeAuthority,omitempty"`
-	GraduatedAt     *int    `json:"graduatedAt,omitempty"`
+
+	// Fresh Fresh wallets: wallets at most 24 hours old when they first got the token
+	Fresh *struct {
+		// Balance Tokens they hold now
+		Balance *float64 `json:"balance,omitempty"`
+
+		// Count Number of fresh wallets
+		Count *int `json:"count,omitempty"`
+
+		// Percentage Percent of the supply they hold now
+		Percentage *float64 `json:"percentage,omitempty"`
+	} `json:"fresh,omitempty"`
+	GraduatedAt *int `json:"graduatedAt,omitempty"`
 
 	// HasCoinCommunity True when communityMessages > 0
 	HasCoinCommunity *bool `json:"hasCoinCommunity,omitempty"`
 	HasSocials       *bool `json:"hasSocials,omitempty"`
 
 	// Holders Holder counts and holder concentration information when included.
-	Holders     *int     `json:"holders,omitempty"`
-	Id          *string  `json:"id,omitempty"`
-	Image       *string  `json:"image,omitempty"`
+	Holders *int    `json:"holders,omitempty"`
+	Id      *string `json:"id,omitempty"`
+	Image   *string `json:"image,omitempty"`
+
+	// InsiderBalance Tokens insiders hold now
+	InsiderBalance *float64 `json:"insiderBalance,omitempty"`
+
+	// InsiderCount Number of insiders found
+	InsiderCount *int `json:"insiderCount,omitempty"`
+
+	// Insiders Percent of the supply insiders hold now
 	Insiders    *float64 `json:"insiders,omitempty"`
 	Jupiter     *bool    `json:"jupiter,omitempty"`
 	LastUpdated *int     `json:"lastUpdated,omitempty"`
@@ -2491,6 +2707,33 @@ type WalletResponse struct {
 	TotalSol *float64 `json:"totalSol,omitempty"`
 }
 
+// WalletRolesResponse defines model for WalletRolesResponse.
+type WalletRolesResponse struct {
+	// Fresh Tokens the wallet is a fresh wallet of, newest first
+	Fresh []struct {
+		// Time When the wallet first got the token, Unix milliseconds
+		Time *int `json:"time,omitempty"`
+
+		// Token Token mint
+		Token *string `json:"token,omitempty"`
+	} `json:"fresh"`
+
+	// Insider Tokens the wallet is an insider of, newest first
+	Insider []struct {
+		// Link How the wallet is linked to the creator
+		Link *InsiderLink `json:"link,omitempty"`
+
+		// Time When the wallet was found to be an insider, Unix milliseconds
+		Time *int `json:"time,omitempty"`
+
+		// Token Token mint
+		Token *string `json:"token,omitempty"`
+	} `json:"insider"`
+
+	// Wallet The wallet address
+	Wallet string `json:"wallet"`
+}
+
 // GetAccountAddressTransfersParams defines parameters for GetAccountAddressTransfers.
 type GetAccountAddressTransfersParams struct {
 	// Limit Transfers per page. A page holds whole transactions, so it can hold a few more or fewer. With `grouped=true` it counts transactions instead, unless `dex=include` is set and none of `type`, the address, amount or slot filters, or `excludeZero` are. At most 100 with `minValue` or `maxValue`.
@@ -2679,6 +2922,18 @@ type GetDeployerWalletParams struct {
 
 // GetDeployerWalletParamsFormat defines parameters for GetDeployerWallet.
 type GetDeployerWalletParamsFormat string
+
+// GetFreshChartTokenParams defines parameters for GetFreshChartToken.
+type GetFreshChartTokenParams struct {
+	// Type Time interval (e.g., '1s', '1m', '1h', '1d')
+	Type *string `form:"type,omitempty" json:"type,omitempty"`
+
+	// TimeFrom Start time (Unix timestamp in seconds)
+	TimeFrom *int `form:"time_from,omitempty" json:"time_from,omitempty"`
+
+	// TimeTo End time (Unix timestamp in seconds)
+	TimeTo *int `form:"time_to,omitempty" json:"time_to,omitempty"`
+}
 
 // GetHoldersChartTokenParams defines parameters for GetHoldersChartToken.
 type GetHoldersChartTokenParams struct {
@@ -2912,11 +3167,47 @@ type GetSearchParams struct {
 	// MaxDev Maximum % held by developer (0-100)
 	MaxDev *float64 `form:"maxDev,omitempty" json:"maxDev,omitempty"`
 
-	// MinInsiders Minimum % held by insiders (0-100)
+	// MinInsiders Minimum % of the supply insiders hold now (0-100). For a count, use `minInsiderCount`
 	MinInsiders *float64 `form:"minInsiders,omitempty" json:"minInsiders,omitempty"`
 
-	// MaxInsiders Maximum % held by insiders (0-100)
+	// MaxInsiders Maximum % of the supply insiders hold now (0-100). For a count, use `maxInsiderCount`
 	MaxInsiders *float64 `form:"maxInsiders,omitempty" json:"maxInsiders,omitempty"`
+
+	// MinInsiderCount Minimum number of insiders
+	MinInsiderCount *int `form:"minInsiderCount,omitempty" json:"minInsiderCount,omitempty"`
+
+	// MaxInsiderCount Maximum number of insiders
+	MaxInsiderCount *int `form:"maxInsiderCount,omitempty" json:"maxInsiderCount,omitempty"`
+
+	// MinInsiderBalance Minimum tokens insiders hold now
+	MinInsiderBalance *float64 `form:"minInsiderBalance,omitempty" json:"minInsiderBalance,omitempty"`
+
+	// MaxInsiderBalance Maximum tokens insiders hold now
+	MaxInsiderBalance *float64 `form:"maxInsiderBalance,omitempty" json:"maxInsiderBalance,omitempty"`
+
+	// MinFresh Minimum number of fresh wallets (wallets at most 24 hours old when they first got the token)
+	MinFresh *int `form:"minFresh,omitempty" json:"minFresh,omitempty"`
+
+	// MaxFresh Maximum number of fresh wallets
+	MaxFresh *int `form:"maxFresh,omitempty" json:"maxFresh,omitempty"`
+
+	// MinFreshPercentage Minimum % of the supply fresh wallets hold now (0-100)
+	MinFreshPercentage *float64 `form:"minFreshPercentage,omitempty" json:"minFreshPercentage,omitempty"`
+
+	// MaxFreshPercentage Maximum % of the supply fresh wallets hold now (0-100)
+	MaxFreshPercentage *float64 `form:"maxFreshPercentage,omitempty" json:"maxFreshPercentage,omitempty"`
+
+	// MinFreshBalance Minimum tokens fresh wallets hold now
+	MinFreshBalance *float64 `form:"minFreshBalance,omitempty" json:"minFreshBalance,omitempty"`
+
+	// MaxFreshBalance Maximum tokens fresh wallets hold now
+	MaxFreshBalance *float64 `form:"maxFreshBalance,omitempty" json:"maxFreshBalance,omitempty"`
+
+	// FreshWallet Search only the tokens where this wallet is a fresh wallet, with every other filter. When `insiderWallet` is also set, tokens where it is either. Considers up to 10,000 of the wallet's tokens.
+	FreshWallet *string `form:"freshWallet,omitempty" json:"freshWallet,omitempty"`
+
+	// InsiderWallet Search only the tokens where this wallet is an insider, with every other filter. When `freshWallet` is also set, tokens where it is either. Considers up to 10,000 of the wallet's tokens.
+	InsiderWallet *string `form:"insiderWallet,omitempty" json:"insiderWallet,omitempty"`
 
 	// MinSnipers Minimum % held by snipers (0-100)
 	MinSnipers *float64 `form:"minSnipers,omitempty" json:"minSnipers,omitempty"`
@@ -3416,6 +3707,15 @@ type GetTradesTokenAddressPoolAddressOwnerParamsSortDirection string
 // GetTradesTokenAddressPoolAddressOwnerParamsCurrency defines parameters for GetTradesTokenAddressPoolAddressOwner.
 type GetTradesTokenAddressPoolAddressOwnerParamsCurrency string
 
+// GetWalletOwnerRolesParams defines parameters for GetWalletOwnerRoles.
+type GetWalletOwnerRolesParams struct {
+	// Role `fresh`, `insider`, or `fresh,insider` for both (the default).
+	Role *string `form:"role,omitempty" json:"role,omitempty"`
+
+	// Limit Maximum number of tokens across both lists, up to 1000
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // GetWalletOwnerTradesParams defines parameters for GetWalletOwnerTrades.
 type GetWalletOwnerTradesParams struct {
 	// Cursor Cursor for pagination
@@ -3659,6 +3959,68 @@ func (a PriceResponse_PriceChanges) MarshalJSON() ([]byte, error) {
 		}
 	}
 	return json.Marshal(object)
+}
+
+// AsRiskRisksValue0 returns the union data inside the Risk_Risks_Value as a RiskRisksValue0
+func (t Risk_Risks_Value) AsRiskRisksValue0() (RiskRisksValue0, error) {
+	var body RiskRisksValue0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRiskRisksValue0 overwrites any union data inside the Risk_Risks_Value as the provided RiskRisksValue0
+func (t *Risk_Risks_Value) FromRiskRisksValue0(v RiskRisksValue0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRiskRisksValue0 performs a merge with any union data inside the Risk_Risks_Value, using the provided RiskRisksValue0
+func (t *Risk_Risks_Value) MergeRiskRisksValue0(v RiskRisksValue0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsRiskRisksValue1 returns the union data inside the Risk_Risks_Value as a RiskRisksValue1
+func (t Risk_Risks_Value) AsRiskRisksValue1() (RiskRisksValue1, error) {
+	var body RiskRisksValue1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRiskRisksValue1 overwrites any union data inside the Risk_Risks_Value as the provided RiskRisksValue1
+func (t *Risk_Risks_Value) FromRiskRisksValue1(v RiskRisksValue1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRiskRisksValue1 performs a merge with any union data inside the Risk_Risks_Value, using the provided RiskRisksValue1
+func (t *Risk_Risks_Value) MergeRiskRisksValue1(v RiskRisksValue1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t Risk_Risks_Value) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *Risk_Risks_Value) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
 }
 
 // AsTokenTradesResponseNextCursor0 returns the union data inside the TokenTradesResponse_NextCursor as a TokenTradesResponseNextCursor0
@@ -3942,6 +4304,13 @@ type ClientInterface interface {
 	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetFirstBuyersToken(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetFreshChartToken Get Fresh Wallets Chart Data
+	//
+	// Gets the percentage of the supply fresh wallets held over time. Returns up to 1000 of the most recent data points
+	//
+	// Corresponds with GET /fresh/chart/{token} (the `GetFreshChartToken` operationId).
+	GetFreshChartToken(ctx context.Context, token string, params *GetFreshChartTokenParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetHoldersChartToken Get Holders Chart Data
 	//
 	// Gets token holder count data over time. Returns up to 1000 of the most recent data points
@@ -4189,6 +4558,20 @@ type ClientInterface interface {
 	// Corresponds with GET /tokens/{token}/bundlers (the `GetTokensTokenBundlers` operationId).
 	GetTokensTokenBundlers(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetTokensTokenFresh Get Token Fresh Wallets
+	//
+	// Fresh wallets of a token: wallets that were at most 24 hours old when they first got it, by a buy or a transfer. Returns up to 500, the ones holding the most first.
+	//
+	// Corresponds with GET /tokens/{token}/fresh (the `GetTokensTokenFresh` operationId).
+	GetTokensTokenFresh(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetTokensTokenInsiders Get Token Insiders
+	//
+	// Every insider of a token: wallets linked to its creator by funding, transfers or fee payments, largest holders first, with how each is linked. The token's `risk.insiders` lists only the top 30.
+	//
+	// Corresponds with GET /tokens/{token}/insiders (the `GetTokensTokenInsiders` operationId).
+	GetTokensTokenInsiders(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetTopPerformersTimeframe Get Top Performing Tokens
 	//
 	// Retrieves the top performing tokens launched today within the specified timeframe.
@@ -4312,6 +4695,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /wallet/{owner}/page/{page} (the `GetWalletOwnerPagePage` operationId).
 	GetWalletOwnerPagePage(ctx context.Context, owner string, page int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetWalletOwnerRoles Get Wallet Roles
+	//
+	// Lists the tokens where a wallet is a fresh wallet or an insider, newest first.
+	//
+	// Corresponds with GET /wallet/{owner}/roles (the `GetWalletOwnerRoles` operationId).
+	GetWalletOwnerRoles(ctx context.Context, owner string, params *GetWalletOwnerRolesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetWalletOwnerTrades Get Wallet Trades
 	//
@@ -4485,6 +4875,23 @@ func (c *Client) GetEventsTokenAddressPoolAddress(ctx context.Context, tokenAddr
 // Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) GetFirstBuyersToken(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetFirstBuyersTokenRequest(c.Server, token)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetFreshChartToken Get Fresh Wallets Chart Data
+//
+// Gets the percentage of the supply fresh wallets held over time. Returns up to 1000 of the most recent data points
+//
+// Corresponds with GET /fresh/chart/{token} (the `GetFreshChartToken` operationId).
+func (c *Client) GetFreshChartToken(ctx context.Context, token string, params *GetFreshChartTokenParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetFreshChartTokenRequest(c.Server, token, params)
 	if err != nil {
 		return nil, err
 	}
@@ -5070,6 +5477,40 @@ func (c *Client) GetTokensTokenBundlers(ctx context.Context, token string, reqEd
 	return c.Client.Do(req)
 }
 
+// GetTokensTokenFresh Get Token Fresh Wallets
+//
+// Fresh wallets of a token: wallets that were at most 24 hours old when they first got it, by a buy or a transfer. Returns up to 500, the ones holding the most first.
+//
+// Corresponds with GET /tokens/{token}/fresh (the `GetTokensTokenFresh` operationId).
+func (c *Client) GetTokensTokenFresh(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTokensTokenFreshRequest(c.Server, token)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetTokensTokenInsiders Get Token Insiders
+//
+// Every insider of a token: wallets linked to its creator by funding, transfers or fee payments, largest holders first, with how each is linked. The token's `risk.insiders` lists only the top 30.
+//
+// Corresponds with GET /tokens/{token}/insiders (the `GetTokensTokenInsiders` operationId).
+func (c *Client) GetTokensTokenInsiders(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTokensTokenInsidersRequest(c.Server, token)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetTopPerformersTimeframe Get Top Performing Tokens
 //
 // Retrieves the top performing tokens launched today within the specified timeframe.
@@ -5297,6 +5738,23 @@ func (c *Client) GetWalletOwnerChart(ctx context.Context, owner string, reqEdito
 // Corresponds with GET /wallet/{owner}/page/{page} (the `GetWalletOwnerPagePage` operationId).
 func (c *Client) GetWalletOwnerPagePage(ctx context.Context, owner string, page int, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetWalletOwnerPagePageRequest(c.Server, owner, page)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetWalletOwnerRoles Get Wallet Roles
+//
+// Lists the tokens where a wallet is a fresh wallet or an insider, newest first.
+//
+// Corresponds with GET /wallet/{owner}/roles (the `GetWalletOwnerRoles` operationId).
+func (c *Client) GetWalletOwnerRoles(ctx context.Context, owner string, params *GetWalletOwnerRolesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetWalletOwnerRolesRequest(c.Server, owner, params)
 	if err != nil {
 		return nil, err
 	}
@@ -6281,6 +6739,91 @@ func NewGetFirstBuyersTokenRequest(server string, token string) (*http.Request, 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetFreshChartTokenRequest constructs an http.Request for the GetFreshChartToken method
+func NewGetFreshChartTokenRequest(server string, token string, params *GetFreshChartTokenParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "token", token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/fresh/chart/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Type != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.TimeFrom != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "time_from", *params.TimeFrom, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.TimeTo != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "time_to", *params.TimeTo, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -7640,6 +8183,150 @@ func NewGetSearchRequest(server string, params *GetSearchParams) (*http.Request,
 		if params.MaxInsiders != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "maxInsiders", *params.MaxInsiders, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.MinInsiderCount != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "minInsiderCount", *params.MinInsiderCount, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.MaxInsiderCount != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "maxInsiderCount", *params.MaxInsiderCount, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.MinInsiderBalance != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "minInsiderBalance", *params.MinInsiderBalance, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.MaxInsiderBalance != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "maxInsiderBalance", *params.MaxInsiderBalance, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.MinFresh != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "minFresh", *params.MinFresh, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.MaxFresh != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "maxFresh", *params.MaxFresh, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.MinFreshPercentage != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "minFreshPercentage", *params.MinFreshPercentage, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.MaxFreshPercentage != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "maxFreshPercentage", *params.MaxFreshPercentage, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.MinFreshBalance != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "minFreshBalance", *params.MinFreshBalance, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.MaxFreshBalance != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "maxFreshBalance", *params.MaxFreshBalance, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "number", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.FreshWallet != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "freshWallet", *params.FreshWallet, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.InsiderWallet != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "insiderWallet", *params.InsiderWallet, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -9480,6 +10167,74 @@ func NewGetTokensTokenBundlersRequest(server string, token string) (*http.Reques
 	return req, nil
 }
 
+// NewGetTokensTokenFreshRequest constructs an http.Request for the GetTokensTokenFresh method
+func NewGetTokensTokenFreshRequest(server string, token string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "token", token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/tokens/%s/fresh", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetTokensTokenInsidersRequest constructs an http.Request for the GetTokensTokenInsiders method
+func NewGetTokensTokenInsidersRequest(server string, token string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "token", token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/tokens/%s/insiders", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetTopPerformersTimeframeRequest constructs an http.Request for the GetTopPerformersTimeframe method
 func NewGetTopPerformersTimeframeRequest(server string, timeframe GetTopPerformersTimeframeParamsTimeframe) (*http.Request, error) {
 	var err error
@@ -10486,6 +11241,79 @@ func NewGetWalletOwnerPagePageRequest(server string, owner string, page int) (*h
 	return req, nil
 }
 
+// NewGetWalletOwnerRolesRequest constructs an http.Request for the GetWalletOwnerRoles method
+func NewGetWalletOwnerRolesRequest(server string, owner string, params *GetWalletOwnerRolesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "owner", owner, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/wallet/%s/roles", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Role != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "role", *params.Role, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetWalletOwnerTradesRequest constructs an http.Request for the GetWalletOwnerTrades method
 func NewGetWalletOwnerTradesRequest(server string, owner string, params *GetWalletOwnerTradesParams) (*http.Request, error) {
 	var err error
@@ -10691,6 +11519,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetFirstBuyersTokenWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*GetFirstBuyersTokenResponse, error)
+
+	// GetFreshChartTokenWithResponse Get Fresh Wallets Chart Data
+	//
+	// Gets the percentage of the supply fresh wallets held over time. Returns up to 1000 of the most recent data points
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /fresh/chart/{token} (the `GetFreshChartToken` operationId).
+	GetFreshChartTokenWithResponse(ctx context.Context, token string, params *GetFreshChartTokenParams, reqEditors ...RequestEditorFn) (*GetFreshChartTokenResponse, error)
 
 	// GetHoldersChartTokenWithResponse Get Holders Chart Data
 	//
@@ -10997,6 +11834,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /tokens/{token}/bundlers (the `GetTokensTokenBundlers` operationId).
 	GetTokensTokenBundlersWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*GetTokensTokenBundlersResponse, error)
 
+	// GetTokensTokenFreshWithResponse Get Token Fresh Wallets
+	//
+	// Fresh wallets of a token: wallets that were at most 24 hours old when they first got it, by a buy or a transfer. Returns up to 500, the ones holding the most first.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /tokens/{token}/fresh (the `GetTokensTokenFresh` operationId).
+	GetTokensTokenFreshWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*GetTokensTokenFreshResponse, error)
+
+	// GetTokensTokenInsidersWithResponse Get Token Insiders
+	//
+	// Every insider of a token: wallets linked to its creator by funding, transfers or fee payments, largest holders first, with how each is linked. The token's `risk.insiders` lists only the top 30.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /tokens/{token}/insiders (the `GetTokensTokenInsiders` operationId).
+	GetTokensTokenInsidersWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*GetTokensTokenInsidersResponse, error)
+
 	// GetTopPerformersTimeframeWithResponse Get Top Performing Tokens
 	//
 	// Retrieves the top performing tokens launched today within the specified timeframe.
@@ -11144,6 +11999,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /wallet/{owner}/page/{page} (the `GetWalletOwnerPagePage` operationId).
 	GetWalletOwnerPagePageWithResponse(ctx context.Context, owner string, page int, reqEditors ...RequestEditorFn) (*GetWalletOwnerPagePageResponse, error)
+
+	// GetWalletOwnerRolesWithResponse Get Wallet Roles
+	//
+	// Lists the tokens where a wallet is a fresh wallet or an insider, newest first.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /wallet/{owner}/roles (the `GetWalletOwnerRoles` operationId).
+	GetWalletOwnerRolesWithResponse(ctx context.Context, owner string, params *GetWalletOwnerRolesParams, reqEditors ...RequestEditorFn) (*GetWalletOwnerRolesResponse, error)
 
 	// GetWalletOwnerTradesWithResponse Get Wallet Trades
 	//
@@ -11533,6 +12397,54 @@ func (r GetFirstBuyersTokenResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetFirstBuyersTokenResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetFreshChartTokenResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *FreshChartResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetFreshChartTokenResponse) GetJSON200() *FreshChartResponse {
+	return r.JSON200
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetFreshChartTokenResponse) GetJSON404() *ErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetFreshChartTokenResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetFreshChartTokenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetFreshChartTokenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetFreshChartTokenResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -12858,6 +13770,116 @@ func (r GetTokensTokenBundlersResponse) ContentType() string {
 	return ""
 }
 
+type GetTokensTokenFreshResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *FreshWalletsResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetTokensTokenFreshResponse) GetJSON200() *FreshWalletsResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetTokensTokenFreshResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetTokensTokenFreshResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetTokensTokenFreshResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetTokensTokenFreshResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetTokensTokenFreshResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetTokensTokenFreshResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetTokensTokenInsidersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InsidersResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetTokensTokenInsidersResponse) GetJSON200() *InsidersResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetTokensTokenInsidersResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetTokensTokenInsidersResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetTokensTokenInsidersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetTokensTokenInsidersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetTokensTokenInsidersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetTokensTokenInsidersResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetTopPerformersTimeframeResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -13447,6 +14469,61 @@ func (r GetWalletOwnerPagePageResponse) ContentType() string {
 	return ""
 }
 
+type GetWalletOwnerRolesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WalletRolesResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetWalletOwnerRolesResponse) GetJSON200() *WalletRolesResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetWalletOwnerRolesResponse) GetJSON400() *ErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetWalletOwnerRolesResponse) GetJSON500() *ErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetWalletOwnerRolesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetWalletOwnerRolesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetWalletOwnerRolesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetWalletOwnerRolesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetWalletOwnerTradesResponse503Headers the declared response headers of an HTTP 503 response for GetWalletOwnerTrades
 type GetWalletOwnerTradesResponse503Headers struct {
 	RetryAfter *int
@@ -13655,6 +14732,21 @@ func (c *ClientWithResponses) GetFirstBuyersTokenWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseGetFirstBuyersTokenResponse(rsp)
+}
+
+// GetFreshChartTokenWithResponse Get Fresh Wallets Chart Data
+//
+// Gets the percentage of the supply fresh wallets held over time. Returns up to 1000 of the most recent data points
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /fresh/chart/{token} (the `GetFreshChartToken` operationId).
+func (c *ClientWithResponses) GetFreshChartTokenWithResponse(ctx context.Context, token string, params *GetFreshChartTokenParams, reqEditors ...RequestEditorFn) (*GetFreshChartTokenResponse, error) {
+	rsp, err := c.GetFreshChartToken(ctx, token, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetFreshChartTokenResponse(rsp)
 }
 
 // GetHoldersChartTokenWithResponse Get Holders Chart Data
@@ -14160,6 +15252,36 @@ func (c *ClientWithResponses) GetTokensTokenBundlersWithResponse(ctx context.Con
 	return ParseGetTokensTokenBundlersResponse(rsp)
 }
 
+// GetTokensTokenFreshWithResponse Get Token Fresh Wallets
+//
+// Fresh wallets of a token: wallets that were at most 24 hours old when they first got it, by a buy or a transfer. Returns up to 500, the ones holding the most first.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /tokens/{token}/fresh (the `GetTokensTokenFresh` operationId).
+func (c *ClientWithResponses) GetTokensTokenFreshWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*GetTokensTokenFreshResponse, error) {
+	rsp, err := c.GetTokensTokenFresh(ctx, token, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetTokensTokenFreshResponse(rsp)
+}
+
+// GetTokensTokenInsidersWithResponse Get Token Insiders
+//
+// Every insider of a token: wallets linked to its creator by funding, transfers or fee payments, largest holders first, with how each is linked. The token's `risk.insiders` lists only the top 30.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /tokens/{token}/insiders (the `GetTokensTokenInsiders` operationId).
+func (c *ClientWithResponses) GetTokensTokenInsidersWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*GetTokensTokenInsidersResponse, error) {
+	rsp, err := c.GetTokensTokenInsiders(ctx, token, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetTokensTokenInsidersResponse(rsp)
+}
+
 // GetTopPerformersTimeframeWithResponse Get Top Performing Tokens
 //
 // Retrieves the top performing tokens launched today within the specified timeframe.
@@ -14378,6 +15500,21 @@ func (c *ClientWithResponses) GetWalletOwnerPagePageWithResponse(ctx context.Con
 		return nil, err
 	}
 	return ParseGetWalletOwnerPagePageResponse(rsp)
+}
+
+// GetWalletOwnerRolesWithResponse Get Wallet Roles
+//
+// Lists the tokens where a wallet is a fresh wallet or an insider, newest first.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /wallet/{owner}/roles (the `GetWalletOwnerRoles` operationId).
+func (c *ClientWithResponses) GetWalletOwnerRolesWithResponse(ctx context.Context, owner string, params *GetWalletOwnerRolesParams, reqEditors ...RequestEditorFn) (*GetWalletOwnerRolesResponse, error) {
+	rsp, err := c.GetWalletOwnerRoles(ctx, owner, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetWalletOwnerRolesResponse(rsp)
 }
 
 // GetWalletOwnerTradesWithResponse Get Wallet Trades
@@ -14630,6 +15767,39 @@ func ParseGetFirstBuyersTokenResponse(rsp *http.Response) (*GetFirstBuyersTokenR
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetFreshChartTokenResponse parses an HTTP response from a GetFreshChartTokenWithResponse call
+func ParseGetFreshChartTokenResponse(rsp *http.Response) (*GetFreshChartTokenResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetFreshChartTokenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FreshChartResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 
@@ -15487,6 +16657,86 @@ func ParseGetTokensTokenBundlersResponse(rsp *http.Response) (*GetTokensTokenBun
 	return response, nil
 }
 
+// ParseGetTokensTokenFreshResponse parses an HTTP response from a GetTokensTokenFreshWithResponse call
+func ParseGetTokensTokenFreshResponse(rsp *http.Response) (*GetTokensTokenFreshResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetTokensTokenFreshResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FreshWalletsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetTokensTokenInsidersResponse parses an HTTP response from a GetTokensTokenInsidersWithResponse call
+func ParseGetTokensTokenInsidersResponse(rsp *http.Response) (*GetTokensTokenInsidersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetTokensTokenInsidersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InsidersResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetTopPerformersTimeframeResponse parses an HTTP response from a GetTopPerformersTimeframeWithResponse call
 func ParseGetTopPerformersTimeframeResponse(rsp *http.Response) (*GetTopPerformersTimeframeResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -15911,6 +17161,46 @@ func ParseGetWalletOwnerPagePageResponse(rsp *http.Response) (*GetWalletOwnerPag
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetWalletOwnerRolesResponse parses an HTTP response from a GetWalletOwnerRolesWithResponse call
+func ParseGetWalletOwnerRolesResponse(rsp *http.Response) (*GetWalletOwnerRolesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetWalletOwnerRolesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WalletRolesResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
 
 	}
 

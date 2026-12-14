@@ -2,6 +2,17 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.5.0, 2026-12-14
+
+- Added the REST methods `GetTokensTokenFresh`, `GetTokensTokenInsiders`, `GetFreshChartToken` and `GetWalletOwnerRoles`, with the `WithResponse` variants, `NewGet...Request` and `ParseGet...Response` functions, `GetFreshChartTokenParams` and `GetWalletOwnerRolesParams`. Custom implementations of `ClientInterface` and `ClientWithResponsesInterface` must add them.
+- Added the models `FreshWallet`, `FreshWalletsResponse`, `FreshChartResponse`, `InsiderWallet`, `InsidersResponse`, `WalletRolesResponse` and the enum `InsiderLink` with its constants.
+- Added fresh and insider filters to `GetSearchParams` (`MinFresh`, `MaxFresh`, `MinInsiderCount`, `MaxInsiderBalance` and similar), and `Fresh`, `InsiderCount` and `InsiderBalance` to `SearchToken`.
+- Changed `Risk.Risks` from `*[]string` to a slice of structs with `Name`, `Description`, `Level` (`RiskRisksLevel`), `Score` and `Value`. Code that reads the strings must read the struct fields. Added `Risk.Fresh`, and `Risk.Insiders.Wallets` now uses `InsiderWallet`.
+- Added `HandleFreshJoined` and `HandleFreshMessage` to `ws.Handler`. Custom implementations must add them; `UnimplementedHandler` ignores them.
+- Added `SubscribeToFresh` and `UnsubscribeFromFresh` on `ws.Client`, with `JoinFreshPayload`, `LeaveFreshPayload`, `FreshJoinedPayload`, `FreshMessagePayload`, `FreshActivity` and `FreshWalletsAddressTemplate`.
+- Changed `ws.InsiderActivity`: removed `Action`, `Timestamp` and the `InsiderActivityAction` type with its constants. `Wallet` and the numeric fields are now plain values instead of pointers, `Amount` is `json.RawMessage`, and `Link` and `Via` were added.
+- Removed `Address` from `ws.RiskInsidersWalletsItem` and `ws.RiskSnipersWalletsItem`. Read `Wallet` instead. Added `Link` and `Via` to the insiders item, and `ws.RiskFresh`.
+
 ## v0.4.2, 2026-12-11
 
 - Raised the minimum Go version in `go.mod` from 1.26.11 to 1.26.12, which fixes the `net/http` vulnerabilities GO-2026-7052, GO-2026-7051 and GO-2026-7049 found by govulncheck. The development image uses the matching base image.
