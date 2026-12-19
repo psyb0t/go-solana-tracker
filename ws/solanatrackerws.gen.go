@@ -192,6 +192,11 @@ const BundlersAddressTemplate = "/"
 // Subscribe to the fresh wallets of a token: wallets that were at most 24 hours old when they first got it. Get a message each time a fresh wallet balance changes, with the share all fresh wallets hold.
 const FreshWalletsAddressTemplate = "/"
 
+// TokenRiskAddressTemplate is the address of the TokenRisk channel.
+//
+// Subscribe to a token's risk: the `risk` object of Get Token, with its score and the risks found, sent whole each time it changes.
+const TokenRiskAddressTemplate = "/"
+
 // DcaJupiterAddressTemplate is the address of the DcaJupiter channel.
 //
 // All Jupiter DCA events on one subscription. Transaction events include `eventName`; position updates include `order` and `writeVersion` (no `eventName`).
@@ -11680,6 +11685,968 @@ func (v LeaveFreshPayload) Validate() error {
 	return nil
 }
 
+// Examples: {"room":"risk:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","type":"join"}
+type JoinRiskPayload struct {
+	// Default: "join"
+	Type string `json:"type"`
+	// Token risk room (risk:{tokenAddress})
+	//
+	// Default: "risk:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
+	Room string `json:"room"`
+}
+
+// UnmarshalJSON decodes JoinRiskPayload strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *JoinRiskPayload) UnmarshalJSON(data []byte) error {
+	members, err := asyncapirt.DecodeObject(data, "JoinRiskPayload")
+	if err != nil {
+		return err
+	}
+
+	if err := asyncapirt.RequireKeys("JoinRiskPayload", members, "type", "room"); err != nil {
+		return err
+	}
+
+	type plain JoinRiskPayload
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("JoinRiskPayload", err)
+	}
+
+	*v = JoinRiskPayload(decoded)
+
+	if _, ok := members["type"]; ok {
+		if err := asyncapirt.CheckConst("JoinRiskPayload.type", v.Type, "join"); err != nil {
+			return err
+		}
+	}
+
+	return v.Validate()
+}
+
+// MarshalJSON encodes JoinRiskPayload with its const properties filled in.
+func (v JoinRiskPayload) MarshalJSON() ([]byte, error) {
+	type plain JoinRiskPayload
+
+	encoded := plain(v)
+	encoded.Type = "join"
+
+	data, err := json.Marshal(encoded)
+	if err != nil {
+		return nil, ctxerrors.Wrapf(commerr.ErrInvalidValue, "JoinRiskPayload: %v", err)
+	}
+
+	return data, nil
+}
+
+// Validate checks the constraints the schema declares for JoinRiskPayload.
+func (v JoinRiskPayload) Validate() error {
+	if err := asyncapirt.CheckPattern("room", string(v.Room), "^risk:[A-Za-z0-9]{32,44}$"); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// Examples: {"room":"risk:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","type":"joined"}
+type RiskJoinedPayload struct {
+	Type string `json:"type"`
+	// Token risk room (risk:{tokenAddress})
+	//
+	// Default: "risk:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
+	Room string `json:"room"`
+}
+
+// UnmarshalJSON decodes RiskJoinedPayload strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *RiskJoinedPayload) UnmarshalJSON(data []byte) error {
+	members, err := asyncapirt.DecodeObject(data, "RiskJoinedPayload")
+	if err != nil {
+		return err
+	}
+
+	if err := asyncapirt.RequireKeys("RiskJoinedPayload", members, "type", "room"); err != nil {
+		return err
+	}
+
+	type plain RiskJoinedPayload
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("RiskJoinedPayload", err)
+	}
+
+	*v = RiskJoinedPayload(decoded)
+
+	if _, ok := members["type"]; ok {
+		if err := asyncapirt.CheckConst("RiskJoinedPayload.type", v.Type, "joined"); err != nil {
+			return err
+		}
+	}
+
+	return v.Validate()
+}
+
+// MarshalJSON encodes RiskJoinedPayload with its const properties filled in.
+func (v RiskJoinedPayload) MarshalJSON() ([]byte, error) {
+	type plain RiskJoinedPayload
+
+	encoded := plain(v)
+	encoded.Type = "joined"
+
+	data, err := json.Marshal(encoded)
+	if err != nil {
+		return nil, ctxerrors.Wrapf(commerr.ErrInvalidValue, "RiskJoinedPayload: %v", err)
+	}
+
+	return data, nil
+}
+
+// Validate checks the constraints the schema declares for RiskJoinedPayload.
+func (v RiskJoinedPayload) Validate() error {
+	if err := asyncapirt.CheckPattern("room", string(v.Room), "^risk:[A-Za-z0-9]{32,44}$"); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// Examples: {"data":{"bundlers":{"count":0,"totalBalance":0,"totalInitialBalance":0,"totalInitialPercentage":0,"totalPercentage":0,"wallets":[]},"creator":{"firstFundingMint":null,"firstFundingSol":1.5,"fundedAt":1796900000,"funder":"FbMxP3GVq8TQ36nbYgx4NP9iygMpwAwFWJwW81ioCiSF","funderCreators":3,"tokens24h":120,"tokens30d":1450,"tokens7d":610},"dev":{"amount":8000000,"firstSellTime":1797000180,"percentage":0.8,"soldEarlyPercentage":25,"soldPercentage":40,"soldUsd":1520.5},"fees":{"axiom":2.1,"jito":0.4,"photon":1,"total":3.5,"totalTips":0.4,"totalTrading":3.1},"fresh":{"count":1,"totalBalance":900000,"totalInitialBalance":1200000,"totalInitialPercentage":0.12,"totalPercentage":0.09,"wallets":[{"balance":900000,"buyTime":1797000060000,"createdAt":1796999000000,"initialBalance":1200000,"initialPercentage":0.12,"percentage":0.09,"wallet":"4LV1AGBhB4or8r8dtpuoucttxpdo9UcKyHkSDEdjnC3d"}]},"insiders":{"count":0,"totalBalance":0,"totalPercentage":0,"wallets":[]},"risks":[{"description":"Top 10 holders own more than 31.40% of the total supply.","level":"danger","name":"Top 10 Holders","score":5000,"value":"31.40%"},{"description":"The creator launched 120 tokens in the last 24 hours and 610 in the last 7 days.","level":"danger","name":"Serial Token Creator","score":3000,"value":"610"}],"rugged":false,"score":6,"snipers":{"count":1,"totalBalance":1200000,"totalPercentage":0.12,"wallets":[{"balance":1200000,"buyTime":1797000001000,"percentage":0.12,"wallet":"4ZwYf8okEL7vgyBDZEcas2mcpDAVujsgtthxRHCMDqyP"}]},"top10":31.4},"room":"risk:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","type":"message"}
+type RiskMessagePayload struct {
+	Type string `json:"type"`
+	// Token risk room (risk:{tokenAddress})
+	//
+	// Default: "risk:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
+	Room string `json:"room"`
+	// The `risk` object of Get Token, sent whole each time it changes. Fields the token has no data for are left out: a Jupiter-verified token has `jupiterVerified: true`, no `bundlers`, `fresh`, `creator` or `token2022`, an empty `risks` list and a score of 0.
+	Data *TokenRisk `json:"data,omitempty"`
+}
+
+// UnmarshalJSON decodes RiskMessagePayload strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *RiskMessagePayload) UnmarshalJSON(data []byte) error {
+	members, err := asyncapirt.DecodeObject(data, "RiskMessagePayload")
+	if err != nil {
+		return err
+	}
+
+	if err := asyncapirt.RequireKeys("RiskMessagePayload", members, "type", "room"); err != nil {
+		return err
+	}
+
+	type plain RiskMessagePayload
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("RiskMessagePayload", err)
+	}
+
+	*v = RiskMessagePayload(decoded)
+
+	if _, ok := members["type"]; ok {
+		if err := asyncapirt.CheckConst("RiskMessagePayload.type", v.Type, "message"); err != nil {
+			return err
+		}
+	}
+
+	return v.Validate()
+}
+
+// MarshalJSON encodes RiskMessagePayload with its const properties filled in.
+func (v RiskMessagePayload) MarshalJSON() ([]byte, error) {
+	type plain RiskMessagePayload
+
+	encoded := plain(v)
+	encoded.Type = "message"
+
+	data, err := json.Marshal(encoded)
+	if err != nil {
+		return nil, ctxerrors.Wrapf(commerr.ErrInvalidValue, "RiskMessagePayload: %v", err)
+	}
+
+	return data, nil
+}
+
+// Validate checks the constraints the schema declares for RiskMessagePayload.
+func (v RiskMessagePayload) Validate() error {
+	if err := asyncapirt.CheckPattern("room", string(v.Room), "^risk:[A-Za-z0-9]{32,44}$"); err != nil {
+		return err
+	}
+	if v.Data != nil {
+		if err := (*v.Data).Validate(); err != nil {
+			return ctxerrors.Wrap(err, "data")
+		}
+	}
+
+	return nil
+}
+
+// The `risk` object of Get Token, sent whole each time it changes. Fields the token has no data for are left out: a Jupiter-verified token has `jupiterVerified: true`, no `bundlers`, `fresh`, `creator` or `token2022`, an empty `risks` list and a score of 0.
+type TokenRisk struct {
+	// Sniper wallets
+	Snipers TokenRiskSnipers `json:"snipers"`
+	// Wallets linked to the creator by funding, transfers or fee payments. `count` and the totals cover every insider.
+	Insiders TokenRiskInsiders `json:"insiders"`
+	// Wallets that bought in bundles
+	Bundlers *TokenRiskBundlers `json:"bundlers,omitempty"`
+	// Wallets that first got the token within 24 hours of their first funding. `count` and the totals cover every fresh wallet.
+	Fresh *TokenRiskFresh `json:"fresh,omitempty"`
+	// Percent of the supply the 10 largest holders own
+	Top10 float64 `json:"top10"`
+	// The creator's holding. The sold fields appear once the creator has sold some of the token.
+	Dev TokenRiskDev `json:"dev"`
+	// The creator's launches and first funding. Present when the creator is known.
+	Creator *TokenRiskCreator `json:"creator,omitempty"`
+	// The mint's risky Token-2022 extensions. Present only when it has one; each key appears only when it applies.
+	Token2022 *TokenRiskToken2022 `json:"token2022,omitempty"`
+	// Fees paid on the token's trades, in SOL: one key per platform or tip service, plus `totalTrading`, `totalTips` and `total`
+	Fees map[string]float64 `json:"fees,omitempty"`
+	// The token has no liquidity left
+	Rugged bool `json:"rugged"`
+	// The risks found
+	Risks []TokenRiskRisksItem `json:"risks"`
+	// Risk score from 0 (lowest) to 10
+	Score int64 `json:"score"`
+	// Present and true for tokens on the Jupiter verified list
+	JupiterVerified *bool `json:"jupiterVerified,omitempty"`
+}
+
+// UnmarshalJSON decodes TokenRisk strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRisk) UnmarshalJSON(data []byte) error {
+	members, err := asyncapirt.DecodeObject(data, "TokenRisk")
+	if err != nil {
+		return err
+	}
+
+	if err := asyncapirt.RequireKeys("TokenRisk", members, "snipers", "insiders", "top10", "dev", "rugged", "risks", "score"); err != nil {
+		return err
+	}
+
+	type plain TokenRisk
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRisk", err)
+	}
+
+	*v = TokenRisk(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for TokenRisk.
+func (v TokenRisk) Validate() error {
+	if err := v.Snipers.Validate(); err != nil {
+		return ctxerrors.Wrap(err, "snipers")
+	}
+	if err := v.Insiders.Validate(); err != nil {
+		return ctxerrors.Wrap(err, "insiders")
+	}
+	if v.Bundlers != nil {
+		if err := (*v.Bundlers).Validate(); err != nil {
+			return ctxerrors.Wrap(err, "bundlers")
+		}
+	}
+	if v.Fresh != nil {
+		if err := (*v.Fresh).Validate(); err != nil {
+			return ctxerrors.Wrap(err, "fresh")
+		}
+	}
+	if err := v.Dev.Validate(); err != nil {
+		return ctxerrors.Wrap(err, "dev")
+	}
+	if v.Creator != nil {
+		if err := (*v.Creator).Validate(); err != nil {
+			return ctxerrors.Wrap(err, "creator")
+		}
+	}
+	if v.Token2022 != nil {
+		if err := (*v.Token2022).Validate(); err != nil {
+			return ctxerrors.Wrap(err, "token2022")
+		}
+	}
+	for i0, item0 := range v.Risks {
+		if err := item0.Validate(); err != nil {
+			return ctxerrors.Wrap(err, fmt.Sprintf("%s[%d]", "risks", i0))
+		}
+	}
+	if err := asyncapirt.CheckMinimum("score", float64(v.Score), 0); err != nil {
+		return err
+	}
+	if err := asyncapirt.CheckMaximum("score", float64(v.Score), 10); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// Sniper wallets
+type TokenRiskSnipers struct {
+	// Number of wallets
+	Count *int64 `json:"count,omitempty"`
+	// Tokens they hold now, in token units
+	TotalBalance *float64 `json:"totalBalance,omitempty"`
+	// Percent of the supply they hold now
+	TotalPercentage *float64 `json:"totalPercentage,omitempty"`
+	// Sniper wallets, the ones holding the most first
+	Wallets []TokenRiskSnipersWalletsItem `json:"wallets,omitempty"`
+}
+
+// UnmarshalJSON decodes TokenRiskSnipers strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRiskSnipers) UnmarshalJSON(data []byte) error {
+	if _, err := asyncapirt.DecodeObject(data, "TokenRiskSnipers"); err != nil {
+		return err
+	}
+
+	type plain TokenRiskSnipers
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRiskSnipers", err)
+	}
+
+	*v = TokenRiskSnipers(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for TokenRiskSnipers.
+func (v TokenRiskSnipers) Validate() error {
+	if v.Wallets != nil {
+		for i0, item0 := range v.Wallets {
+			if err := item0.Validate(); err != nil {
+				return ctxerrors.Wrap(err, fmt.Sprintf("%s[%d]", "wallets", i0))
+			}
+		}
+	}
+
+	return nil
+}
+
+type TokenRiskSnipersWalletsItem struct {
+	// Wallet address
+	Wallet *string `json:"wallet,omitempty"`
+	// Tokens held now, in token units
+	Balance *float64 `json:"balance,omitempty"`
+	// Percent of the supply held now
+	Percentage *float64 `json:"percentage,omitempty"`
+	// When the wallet first bought, Unix milliseconds
+	BuyTime *int64 `json:"buyTime,omitempty"`
+}
+
+// UnmarshalJSON decodes TokenRiskSnipersWalletsItem strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRiskSnipersWalletsItem) UnmarshalJSON(data []byte) error {
+	if _, err := asyncapirt.DecodeObject(data, "TokenRiskSnipersWalletsItem"); err != nil {
+		return err
+	}
+
+	type plain TokenRiskSnipersWalletsItem
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRiskSnipersWalletsItem", err)
+	}
+
+	*v = TokenRiskSnipersWalletsItem(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for TokenRiskSnipersWalletsItem.
+func (v TokenRiskSnipersWalletsItem) Validate() error {
+
+	return nil
+}
+
+// Wallets linked to the creator by funding, transfers or fee payments. `count` and the totals cover every insider.
+type TokenRiskInsiders struct {
+	// Number of wallets
+	Count *int64 `json:"count,omitempty"`
+	// Tokens they hold now, in token units
+	TotalBalance *float64 `json:"totalBalance,omitempty"`
+	// Percent of the supply they hold now
+	TotalPercentage *float64 `json:"totalPercentage,omitempty"`
+	// The 30 insiders holding the most
+	Wallets []TokenRiskInsidersWalletsItem `json:"wallets,omitempty"`
+}
+
+// UnmarshalJSON decodes TokenRiskInsiders strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRiskInsiders) UnmarshalJSON(data []byte) error {
+	if _, err := asyncapirt.DecodeObject(data, "TokenRiskInsiders"); err != nil {
+		return err
+	}
+
+	type plain TokenRiskInsiders
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRiskInsiders", err)
+	}
+
+	*v = TokenRiskInsiders(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for TokenRiskInsiders.
+func (v TokenRiskInsiders) Validate() error {
+	if v.Wallets != nil {
+		for i0, item0 := range v.Wallets {
+			if err := item0.Validate(); err != nil {
+				return ctxerrors.Wrap(err, fmt.Sprintf("%s[%d]", "wallets", i0))
+			}
+		}
+	}
+
+	return nil
+}
+
+type TokenRiskInsidersWalletsItem struct {
+	// Wallet address
+	Wallet *string `json:"wallet,omitempty"`
+	// Tokens held now, in token units
+	Balance *float64 `json:"balance,omitempty"`
+	// Percent of the supply held now
+	Percentage *float64 `json:"percentage,omitempty"`
+	// How the wallet is linked to the creator
+	Link *TokenRiskInsidersWalletsItemLink `json:"link,omitempty"`
+	// The wallet the link goes through
+	Via *string `json:"via,omitempty"`
+}
+
+// UnmarshalJSON decodes TokenRiskInsidersWalletsItem strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRiskInsidersWalletsItem) UnmarshalJSON(data []byte) error {
+	if _, err := asyncapirt.DecodeObject(data, "TokenRiskInsidersWalletsItem"); err != nil {
+		return err
+	}
+
+	type plain TokenRiskInsidersWalletsItem
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRiskInsidersWalletsItem", err)
+	}
+
+	*v = TokenRiskInsidersWalletsItem(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for TokenRiskInsidersWalletsItem.
+func (v TokenRiskInsidersWalletsItem) Validate() error {
+	if v.Link != nil {
+		if err := (*v.Link).Validate(); err != nil {
+			return ctxerrors.Wrap(err, "link")
+		}
+	}
+
+	return nil
+}
+
+// How the wallet is linked to the creator
+type TokenRiskInsidersWalletsItemLink string
+
+// Values of TokenRiskInsidersWalletsItemLink.
+const (
+	TokenRiskInsidersWalletsItemLinkCreatorFunded       TokenRiskInsidersWalletsItemLink = "creatorFunded"
+	TokenRiskInsidersWalletsItemLinkFundedCreator       TokenRiskInsidersWalletsItemLink = "fundedCreator"
+	TokenRiskInsidersWalletsItemLinkSharedFunder        TokenRiskInsidersWalletsItemLink = "sharedFunder"
+	TokenRiskInsidersWalletsItemLinkCreatorSent         TokenRiskInsidersWalletsItemLink = "creatorSent"
+	TokenRiskInsidersWalletsItemLinkBatch               TokenRiskInsidersWalletsItemLink = "batch"
+	TokenRiskInsidersWalletsItemLinkCluster             TokenRiskInsidersWalletsItemLink = "cluster"
+	TokenRiskInsidersWalletsItemLinkCreatorPaid         TokenRiskInsidersWalletsItemLink = "creatorPaid"
+	TokenRiskInsidersWalletsItemLinkInsiderPaid         TokenRiskInsidersWalletsItemLink = "insiderPaid"
+	TokenRiskInsidersWalletsItemLinkReceivedFromCreator TokenRiskInsidersWalletsItemLink = "receivedFromCreator"
+	TokenRiskInsidersWalletsItemLinkReceivedFromInsider TokenRiskInsidersWalletsItemLink = "receivedFromInsider"
+)
+
+// Validate reports whether v is one of the values the schema lists.
+func (v TokenRiskInsidersWalletsItemLink) Validate() error {
+	switch v {
+	case TokenRiskInsidersWalletsItemLinkCreatorFunded, TokenRiskInsidersWalletsItemLinkFundedCreator, TokenRiskInsidersWalletsItemLinkSharedFunder, TokenRiskInsidersWalletsItemLinkCreatorSent, TokenRiskInsidersWalletsItemLinkBatch, TokenRiskInsidersWalletsItemLinkCluster, TokenRiskInsidersWalletsItemLinkCreatorPaid, TokenRiskInsidersWalletsItemLinkInsiderPaid, TokenRiskInsidersWalletsItemLinkReceivedFromCreator, TokenRiskInsidersWalletsItemLinkReceivedFromInsider:
+		return nil
+	}
+
+	return asyncapirt.Invalid("TokenRiskInsidersWalletsItemLink", fmt.Sprintf("unknown value %v", v))
+}
+
+// Wallets that bought in bundles
+type TokenRiskBundlers struct {
+	// Number of wallets
+	Count *int64 `json:"count,omitempty"`
+	// Tokens they hold now, in token units
+	TotalBalance *float64 `json:"totalBalance,omitempty"`
+	// Percent of the supply they hold now
+	TotalPercentage *float64 `json:"totalPercentage,omitempty"`
+	// Tokens they got first, in token units
+	TotalInitialBalance *float64 `json:"totalInitialBalance,omitempty"`
+	// That first amount as a percent of the supply
+	TotalInitialPercentage *float64                       `json:"totalInitialPercentage,omitempty"`
+	Wallets                []TokenRiskBundlersWalletsItem `json:"wallets,omitempty"`
+}
+
+// UnmarshalJSON decodes TokenRiskBundlers strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRiskBundlers) UnmarshalJSON(data []byte) error {
+	if _, err := asyncapirt.DecodeObject(data, "TokenRiskBundlers"); err != nil {
+		return err
+	}
+
+	type plain TokenRiskBundlers
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRiskBundlers", err)
+	}
+
+	*v = TokenRiskBundlers(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for TokenRiskBundlers.
+func (v TokenRiskBundlers) Validate() error {
+	if v.Wallets != nil {
+		for i0, item0 := range v.Wallets {
+			if err := item0.Validate(); err != nil {
+				return ctxerrors.Wrap(err, fmt.Sprintf("%s[%d]", "wallets", i0))
+			}
+		}
+	}
+
+	return nil
+}
+
+type TokenRiskBundlersWalletsItem struct {
+	// Wallet address
+	Wallet *string `json:"wallet,omitempty"`
+	// Tokens the wallet got in the bundle, in token units
+	InitialBalance *float64 `json:"initialBalance,omitempty"`
+	// That amount as a percent of the supply
+	InitialPercentage *float64 `json:"initialPercentage,omitempty"`
+	// Tokens held now, in token units
+	Balance *float64 `json:"balance,omitempty"`
+	// Percent of the supply held now
+	Percentage *float64 `json:"percentage,omitempty"`
+	// When the bundle landed, Unix milliseconds
+	BundleTime *int64 `json:"bundleTime,omitempty"`
+}
+
+// UnmarshalJSON decodes TokenRiskBundlersWalletsItem strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRiskBundlersWalletsItem) UnmarshalJSON(data []byte) error {
+	if _, err := asyncapirt.DecodeObject(data, "TokenRiskBundlersWalletsItem"); err != nil {
+		return err
+	}
+
+	type plain TokenRiskBundlersWalletsItem
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRiskBundlersWalletsItem", err)
+	}
+
+	*v = TokenRiskBundlersWalletsItem(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for TokenRiskBundlersWalletsItem.
+func (v TokenRiskBundlersWalletsItem) Validate() error {
+
+	return nil
+}
+
+// Wallets that first got the token within 24 hours of their first funding. `count` and the totals cover every fresh wallet.
+type TokenRiskFresh struct {
+	// Number of wallets
+	Count *int64 `json:"count,omitempty"`
+	// Tokens they hold now, in token units
+	TotalBalance *float64 `json:"totalBalance,omitempty"`
+	// Percent of the supply they hold now
+	TotalPercentage *float64 `json:"totalPercentage,omitempty"`
+	// Tokens they got first, in token units
+	TotalInitialBalance *float64 `json:"totalInitialBalance,omitempty"`
+	// That first amount as a percent of the supply
+	TotalInitialPercentage *float64 `json:"totalInitialPercentage,omitempty"`
+	// Up to 30 fresh wallets, the ones holding the most first; can be empty when a token has several hundred
+	Wallets []TokenRiskFreshWalletsItem `json:"wallets,omitempty"`
+}
+
+// UnmarshalJSON decodes TokenRiskFresh strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRiskFresh) UnmarshalJSON(data []byte) error {
+	if _, err := asyncapirt.DecodeObject(data, "TokenRiskFresh"); err != nil {
+		return err
+	}
+
+	type plain TokenRiskFresh
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRiskFresh", err)
+	}
+
+	*v = TokenRiskFresh(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for TokenRiskFresh.
+func (v TokenRiskFresh) Validate() error {
+	if v.Wallets != nil {
+		for i0, item0 := range v.Wallets {
+			if err := item0.Validate(); err != nil {
+				return ctxerrors.Wrap(err, fmt.Sprintf("%s[%d]", "wallets", i0))
+			}
+		}
+	}
+
+	return nil
+}
+
+type TokenRiskFreshWalletsItem struct {
+	// Wallet address
+	Wallet *string `json:"wallet,omitempty"`
+	// Tokens held now, in token units
+	Balance *float64 `json:"balance,omitempty"`
+	// Percent of the supply held now
+	Percentage *float64 `json:"percentage,omitempty"`
+	// Tokens the wallet got first, in token units
+	InitialBalance *float64 `json:"initialBalance,omitempty"`
+	// That first amount as a percent of the supply
+	InitialPercentage *float64 `json:"initialPercentage,omitempty"`
+	// When the wallet was first funded, Unix milliseconds; null when not known
+	CreatedAt *int64 `json:"createdAt,omitempty"`
+	// When the wallet first got the token, Unix milliseconds
+	BuyTime *int64 `json:"buyTime,omitempty"`
+}
+
+// UnmarshalJSON decodes TokenRiskFreshWalletsItem strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRiskFreshWalletsItem) UnmarshalJSON(data []byte) error {
+	if _, err := asyncapirt.DecodeObject(data, "TokenRiskFreshWalletsItem"); err != nil {
+		return err
+	}
+
+	type plain TokenRiskFreshWalletsItem
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRiskFreshWalletsItem", err)
+	}
+
+	*v = TokenRiskFreshWalletsItem(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for TokenRiskFreshWalletsItem.
+func (v TokenRiskFreshWalletsItem) Validate() error {
+
+	return nil
+}
+
+// The creator's holding. The sold fields appear once the creator has sold some of the token.
+type TokenRiskDev struct {
+	// Percent of the supply the creator holds
+	Percentage *float64 `json:"percentage,omitempty"`
+	// Tokens the creator holds, in token units
+	Amount *float64 `json:"amount,omitempty"`
+	// Percent of the tokens the creator bought that it sold; null when it has no recorded buys
+	SoldPercentage *float64 `json:"soldPercentage,omitempty"`
+	// Of the tokens the creator bought in the first 5 minutes after launch, the percent it sold in that time; null when it bought none then
+	SoldEarlyPercentage *float64 `json:"soldEarlyPercentage,omitempty"`
+	// USD value of what the creator sold
+	SoldUsd *float64 `json:"soldUsd,omitempty"`
+	// Time of the creator's first sell, Unix seconds
+	FirstSellTime *int64 `json:"firstSellTime,omitempty"`
+}
+
+// UnmarshalJSON decodes TokenRiskDev strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRiskDev) UnmarshalJSON(data []byte) error {
+	if _, err := asyncapirt.DecodeObject(data, "TokenRiskDev"); err != nil {
+		return err
+	}
+
+	type plain TokenRiskDev
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRiskDev", err)
+	}
+
+	*v = TokenRiskDev(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for TokenRiskDev.
+func (v TokenRiskDev) Validate() error {
+
+	return nil
+}
+
+// The creator's launches and first funding. Present when the creator is known.
+type TokenRiskCreator struct {
+	// Tokens the creator launched in the last 30 days
+	Tokens30d *int64 `json:"tokens30d,omitempty"`
+	// Tokens the creator launched in the last 7 days
+	Tokens7d *int64 `json:"tokens7d,omitempty"`
+	// Tokens the creator launched in the last 24 hours
+	Tokens24h *int64 `json:"tokens24h,omitempty"`
+	// Other creators that launched in the last 24 hours and were first funded by the same wallet; exchange wallets are not counted
+	FunderCreators *int64 `json:"funderCreators,omitempty"`
+	// The creator's first funding, in SOL; a funding in tokens counts at its SOL value at that hour
+	FirstFundingSol *float64 `json:"firstFundingSol,omitempty"`
+	// The token of that first funding, when it was not SOL
+	FirstFundingMint *string `json:"firstFundingMint,omitempty"`
+	// When the creator was first funded, Unix seconds
+	FundedAt *int64 `json:"fundedAt,omitempty"`
+	// The wallet that first funded the creator
+	Funder *string `json:"funder,omitempty"`
+}
+
+// UnmarshalJSON decodes TokenRiskCreator strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRiskCreator) UnmarshalJSON(data []byte) error {
+	if _, err := asyncapirt.DecodeObject(data, "TokenRiskCreator"); err != nil {
+		return err
+	}
+
+	type plain TokenRiskCreator
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRiskCreator", err)
+	}
+
+	*v = TokenRiskCreator(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for TokenRiskCreator.
+func (v TokenRiskCreator) Validate() error {
+
+	return nil
+}
+
+// The mint's risky Token-2022 extensions. Present only when it has one; each key appears only when it applies.
+type TokenRiskToken2022 struct {
+	// Permanent delegate: an address that can move or burn any holder's tokens
+	Pd *string `json:"pd,omitempty"`
+	// Non-transferable: holders cannot sell or send it
+	Nt int64 `json:"nt"`
+	// New token accounts start frozen
+	Fz int64 `json:"fz"`
+	// Pausable: the pause authority, or `paused`
+	Pa *string `json:"pa,omitempty"`
+	// Transfer hook program
+	Th *string `json:"th,omitempty"`
+	// Transfer hook authority
+	Tha *string `json:"tha,omitempty"`
+	// Transfer fee, in basis points
+	Fb *int64 `json:"fb,omitempty"`
+	// The transfer fee has an authority that can change it
+	Fa int64 `json:"fa"`
+}
+
+// UnmarshalJSON decodes TokenRiskToken2022 strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRiskToken2022) UnmarshalJSON(data []byte) error {
+	members, err := asyncapirt.DecodeObject(data, "TokenRiskToken2022")
+	if err != nil {
+		return err
+	}
+
+	type plain TokenRiskToken2022
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRiskToken2022", err)
+	}
+
+	*v = TokenRiskToken2022(decoded)
+
+	if _, ok := members["nt"]; ok {
+		if err := asyncapirt.CheckConst("TokenRiskToken2022.nt", v.Nt, 1); err != nil {
+			return err
+		}
+	}
+
+	if _, ok := members["fz"]; ok {
+		if err := asyncapirt.CheckConst("TokenRiskToken2022.fz", v.Fz, 1); err != nil {
+			return err
+		}
+	}
+
+	if _, ok := members["fa"]; ok {
+		if err := asyncapirt.CheckConst("TokenRiskToken2022.fa", v.Fa, 1); err != nil {
+			return err
+		}
+	}
+
+	return v.Validate()
+}
+
+// MarshalJSON encodes TokenRiskToken2022 with its const properties filled in.
+func (v TokenRiskToken2022) MarshalJSON() ([]byte, error) {
+	type plain TokenRiskToken2022
+
+	encoded := plain(v)
+	encoded.Nt = 1
+	encoded.Fz = 1
+	encoded.Fa = 1
+
+	data, err := json.Marshal(encoded)
+	if err != nil {
+		return nil, ctxerrors.Wrapf(commerr.ErrInvalidValue, "TokenRiskToken2022: %v", err)
+	}
+
+	return data, nil
+}
+
+// Validate checks the constraints the schema declares for TokenRiskToken2022.
+func (v TokenRiskToken2022) Validate() error {
+
+	return nil
+}
+
+type TokenRiskRisksItem struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	// The measured value, when the rule has one
+	//
+	// Not enforced by the generated code: type string or number (kept as raw JSON).
+	Value json.RawMessage         `json:"value,omitempty"`
+	Level TokenRiskRisksItemLevel `json:"level"`
+	// Weight the rule adds
+	Score float64 `json:"score"`
+}
+
+// UnmarshalJSON decodes TokenRiskRisksItem strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *TokenRiskRisksItem) UnmarshalJSON(data []byte) error {
+	members, err := asyncapirt.DecodeObject(data, "TokenRiskRisksItem")
+	if err != nil {
+		return err
+	}
+
+	if err := asyncapirt.RequireKeys("TokenRiskRisksItem", members, "name", "description", "level", "score"); err != nil {
+		return err
+	}
+
+	type plain TokenRiskRisksItem
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("TokenRiskRisksItem", err)
+	}
+
+	*v = TokenRiskRisksItem(decoded)
+
+	return v.Validate()
+}
+
+// Validate checks the constraints the schema declares for TokenRiskRisksItem.
+func (v TokenRiskRisksItem) Validate() error {
+	if err := v.Level.Validate(); err != nil {
+		return ctxerrors.Wrap(err, "level")
+	}
+
+	return nil
+}
+
+type TokenRiskRisksItemLevel string
+
+// Values of TokenRiskRisksItemLevel.
+const (
+	TokenRiskRisksItemLevelWarning TokenRiskRisksItemLevel = "warning"
+	TokenRiskRisksItemLevelDanger  TokenRiskRisksItemLevel = "danger"
+)
+
+// Validate reports whether v is one of the values the schema lists.
+func (v TokenRiskRisksItemLevel) Validate() error {
+	switch v {
+	case TokenRiskRisksItemLevelWarning, TokenRiskRisksItemLevelDanger:
+		return nil
+	}
+
+	return asyncapirt.Invalid("TokenRiskRisksItemLevel", fmt.Sprintf("unknown value %v", v))
+}
+
+// Examples: {"room":"risk:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN","type":"leave"}
+type LeaveRiskPayload struct {
+	// Default: "leave"
+	Type string `json:"type"`
+	// Token risk room (risk:{tokenAddress})
+	//
+	// Default: "risk:6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN"
+	Room string `json:"room"`
+}
+
+// UnmarshalJSON decodes LeaveRiskPayload strictly. Required properties must be
+// present and the decoded value must pass Validate.
+func (v *LeaveRiskPayload) UnmarshalJSON(data []byte) error {
+	members, err := asyncapirt.DecodeObject(data, "LeaveRiskPayload")
+	if err != nil {
+		return err
+	}
+
+	if err := asyncapirt.RequireKeys("LeaveRiskPayload", members, "type", "room"); err != nil {
+		return err
+	}
+
+	type plain LeaveRiskPayload
+
+	var decoded plain
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return asyncapirt.DecodeError("LeaveRiskPayload", err)
+	}
+
+	*v = LeaveRiskPayload(decoded)
+
+	if _, ok := members["type"]; ok {
+		if err := asyncapirt.CheckConst("LeaveRiskPayload.type", v.Type, "leave"); err != nil {
+			return err
+		}
+	}
+
+	return v.Validate()
+}
+
+// MarshalJSON encodes LeaveRiskPayload with its const properties filled in.
+func (v LeaveRiskPayload) MarshalJSON() ([]byte, error) {
+	type plain LeaveRiskPayload
+
+	encoded := plain(v)
+	encoded.Type = "leave"
+
+	data, err := json.Marshal(encoded)
+	if err != nil {
+		return nil, ctxerrors.Wrapf(commerr.ErrInvalidValue, "LeaveRiskPayload: %v", err)
+	}
+
+	return data, nil
+}
+
+// Validate checks the constraints the schema declares for LeaveRiskPayload.
+func (v LeaveRiskPayload) Validate() error {
+	if err := asyncapirt.CheckPattern("room", string(v.Room), "^risk:[A-Za-z0-9]{32,44}$"); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 // Examples: {"room":"dca:jupiter","type":"join"}
 type JoindcaJupiterPayload struct {
 	// Default: "join"
@@ -17051,6 +18018,18 @@ const (
 	// Unsubscribe from fresh wallets
 	// Payload: LeaveFreshPayload.
 	MessageLeaveFresh = "leaveFresh"
+	// Subscribe to token risk
+	// Payload: JoinRiskPayload.
+	MessageJoinRisk = "joinRisk"
+	// Token risk subscription confirmed
+	// Payload: RiskJoinedPayload.
+	MessageRiskJoined = "riskJoined"
+	// Token risk
+	// Payload: RiskMessagePayload.
+	MessageRiskMessage = "riskMessage"
+	// Unsubscribe from token risk
+	// Payload: LeaveRiskPayload.
+	MessageLeaveRisk = "leaveRisk"
 	// Subscribe, all events (`dca:jupiter`)
 	// Payload: JoindcaJupiterPayload.
 	MessageJoindcaJupiter = "joindcaJupiter"
@@ -17614,6 +18593,20 @@ var receivedMessages = []asyncapirt.Candidate{
 		},
 		Decode: func(data []byte) (any, error) {
 			var payload FreshMessagePayload
+			if err := asyncapirt.UnmarshalStrict(data, &payload); err != nil {
+				return nil, err
+			}
+
+			return payload, nil
+		},
+	},
+	{
+		Name: MessageRiskMessage,
+		Matchers: []asyncapirt.Matcher{
+			{Pointer: "/type", Value: "\"message\""},
+		},
+		Decode: func(data []byte) (any, error) {
+			var payload RiskMessagePayload
 			if err := asyncapirt.UnmarshalStrict(data, &payload); err != nil {
 				return nil, err
 			}
@@ -18277,6 +19270,20 @@ var receivedMessages = []asyncapirt.Candidate{
 		},
 	},
 	{
+		Name: MessageRiskJoined,
+		Matchers: []asyncapirt.Matcher{
+			{Pointer: "/type", Value: "\"joined\""},
+		},
+		Decode: func(data []byte) (any, error) {
+			var payload RiskJoinedPayload
+			if err := asyncapirt.UnmarshalStrict(data, &payload); err != nil {
+				return nil, err
+			}
+
+			return payload, nil
+		},
+	},
+	{
 		Name: MessageDcaJupiterJoined,
 		Matchers: []asyncapirt.Matcher{
 			{Pointer: "/type", Value: "\"joined\""},
@@ -18556,6 +19563,9 @@ type Handler interface {
 	// Fresh wallet balance change
 	// Payload: FreshMessagePayload.
 	HandleFreshMessage(ctx context.Context, payload FreshMessagePayload) error
+	// Token risk
+	// Payload: RiskMessagePayload.
+	HandleRiskMessage(ctx context.Context, payload RiskMessagePayload) error
 	// New token/pool notification
 	// Payload: LatestMessagePayload.
 	HandleLatestMessage(ctx context.Context, payload LatestMessagePayload) error
@@ -18694,6 +19704,9 @@ type Handler interface {
 	// Fresh wallets subscription confirmed
 	// Payload: FreshJoinedPayload.
 	HandleFreshJoined(ctx context.Context, payload FreshJoinedPayload) error
+	// Token risk subscription confirmed
+	// Payload: RiskJoinedPayload.
+	HandleRiskJoined(ctx context.Context, payload RiskJoinedPayload) error
 	// Subscription confirmed
 	// Payload: DcaJupiterJoinedPayload.
 	HandleDcaJupiterJoined(ctx context.Context, payload DcaJupiterJoinedPayload) error
@@ -18881,6 +19894,11 @@ func (UnimplementedHandler) HandleBundlerMessage(context.Context, BundlerMessage
 
 // HandleFreshMessage ignores the message.
 func (UnimplementedHandler) HandleFreshMessage(context.Context, FreshMessagePayload) error {
+	return nil
+}
+
+// HandleRiskMessage ignores the message.
+func (UnimplementedHandler) HandleRiskMessage(context.Context, RiskMessagePayload) error {
 	return nil
 }
 
@@ -19111,6 +20129,11 @@ func (UnimplementedHandler) HandleBundlerJoined(context.Context, BundlerJoinedPa
 
 // HandleFreshJoined ignores the message.
 func (UnimplementedHandler) HandleFreshJoined(context.Context, FreshJoinedPayload) error {
+	return nil
+}
+
+// HandleRiskJoined ignores the message.
+func (UnimplementedHandler) HandleRiskJoined(context.Context, RiskJoinedPayload) error {
 	return nil
 }
 
@@ -19504,6 +20527,17 @@ func Dispatch(ctx context.Context, handler Handler, message ReceivedMessage) err
 		}
 
 		if err := handler.HandleFreshMessage(ctx, payload); err != nil {
+			return ctxerrors.Wrapf(err, "handle %s", message.Name)
+		}
+
+		return nil
+	case MessageRiskMessage:
+		payload, ok := message.Payload.(RiskMessagePayload)
+		if !ok {
+			return ctxerrors.Wrapf(commerr.ErrInvalidValue, "%s payload is %T", message.Name, message.Payload)
+		}
+
+		if err := handler.HandleRiskMessage(ctx, payload); err != nil {
 			return ctxerrors.Wrapf(err, "handle %s", message.Name)
 		}
 
@@ -20010,6 +21044,17 @@ func Dispatch(ctx context.Context, handler Handler, message ReceivedMessage) err
 		}
 
 		if err := handler.HandleFreshJoined(ctx, payload); err != nil {
+			return ctxerrors.Wrapf(err, "handle %s", message.Name)
+		}
+
+		return nil
+	case MessageRiskJoined:
+		payload, ok := message.Payload.(RiskJoinedPayload)
+		if !ok {
+			return ctxerrors.Wrapf(commerr.ErrInvalidValue, "%s payload is %T", message.Name, message.Payload)
+		}
+
+		if err := handler.HandleRiskJoined(ctx, payload); err != nil {
 			return ctxerrors.Wrapf(err, "handle %s", message.Name)
 		}
 
@@ -20765,6 +21810,26 @@ func (c *Client) SubscribeToFresh(ctx context.Context, payload JoinFreshPayload)
 func (c *Client) UnsubscribeFromFresh(ctx context.Context, payload LeaveFreshPayload) error {
 	if err := asyncapirt.Send(ctx, c.transport, payload); err != nil {
 		return ctxerrors.Wrapf(err, "send %s", MessageLeaveFresh)
+	}
+
+	return nil
+}
+
+// SubscribeToRisk validates payload and sends it as a MessageJoinRisk message.
+// Subscribe to token risk
+func (c *Client) SubscribeToRisk(ctx context.Context, payload JoinRiskPayload) error {
+	if err := asyncapirt.Send(ctx, c.transport, payload); err != nil {
+		return ctxerrors.Wrapf(err, "send %s", MessageJoinRisk)
+	}
+
+	return nil
+}
+
+// UnsubscribeFromRisk validates payload and sends it as a MessageLeaveRisk message.
+// Unsubscribe from token risk
+func (c *Client) UnsubscribeFromRisk(ctx context.Context, payload LeaveRiskPayload) error {
+	if err := asyncapirt.Send(ctx, c.transport, payload); err != nil {
+		return ctxerrors.Wrapf(err, "send %s", MessageLeaveRisk)
 	}
 
 	return nil

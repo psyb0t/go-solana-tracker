@@ -2,6 +2,12 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.6.0, 2026-12-19
+
+- Added `HandleRiskJoined` and `HandleRiskMessage` to `ws.Handler`. Custom implementations must add them; `UnimplementedHandler` ignores them.
+- Added `SubscribeToRisk` and `UnsubscribeFromRisk` on `ws.Client`, with `JoinRiskPayload`, `LeaveRiskPayload`, `RiskJoinedPayload`, `RiskMessagePayload`, the message constants `MessageJoinRisk`, `MessageLeaveRisk`, `MessageRiskJoined` and `MessageRiskMessage`, and `TokenRiskAddressTemplate`. The room is `risk:{tokenAddress}` and sends the token `risk` object whole each time it changes.
+- Added the model `TokenRisk` with its nested types, such as `TokenRiskRisksItem`, `TokenRiskRisksItemLevel`, `TokenRiskInsiders`, `TokenRiskSnipers`, `TokenRiskBundlers`, `TokenRiskFresh`, `TokenRiskDev`, `TokenRiskCreator` and `TokenRiskToken2022`.
+
 ## v0.5.0, 2026-12-14
 
 - Added the REST methods `GetTokensTokenFresh`, `GetTokensTokenInsiders`, `GetFreshChartToken` and `GetWalletOwnerRoles`, with the `WithResponse` variants, `NewGet...Request` and `ParseGet...Response` functions, `GetFreshChartTokenParams` and `GetWalletOwnerRolesParams`. Custom implementations of `ClientInterface` and `ClientWithResponsesInterface` must add them.
